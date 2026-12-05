@@ -46,14 +46,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 .pill svg{width:18px;height:18px}
 .pill.primary{background:var(--rose);border-color:var(--rose);color:#2a0a1b;font-weight:700}
 .pill.primary:hover{background:var(--rose-hi);border-color:var(--rose-hi)}
-.status{display:none;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;border:1px solid #ffffff30;background:#0d0a1288;font:600 13.5px/1 var(--sans);color:var(--silver);white-space:nowrap}
-.status[data-state]{display:inline-flex}
-.status:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mist)}
+.status{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;border:1px solid #ffffff30;background:#0d0a1288;font:600 13.5px/1 var(--sans);color:var(--silver);white-space:nowrap}
+.status:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--warn)}
 .status[data-state=online]:before{background:var(--ok);box-shadow:0 0 0 4px #80dfb12e}
 .status[data-state=opening]:before{background:var(--warn);box-shadow:0 0 0 4px #f2c27a2e;animation:blink 1.4s ease-in-out infinite}
 .status[data-state=offline]:before{background:var(--bad);box-shadow:0 0 0 4px #ff92a62e}
-@keyframes blink{50%{opacity:.35}}
-@media(max-width:700px){.pill.discord,.status{display:none!important}}
+.status[data-state=loading]:before,.status[data-state=unknown]:before{background:var(--warn);box-shadow:0 0 0 4px #f2c27a2e;animation:blink 1.4s ease-in-out infinite}
+.hero .status{padding:7px 12px;font-size:13px;background:#0d0a12b3;backdrop-filter:blur(6px)}
+.buy-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+@keyframes blink{0%,100%{box-shadow:0 0 0 3px #f2c27a33}50%{box-shadow:0 0 0 8px #f2c27a00}}
+@media(max-width:700px){.pill.discord,.top .status{display:none!important}}
 
 /* topo da página: cabe na primeira tela, com o botão de download à vista */
 .hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;height:clamp(560px,100svh,900px);overflow:hidden;background:var(--night)}
@@ -141,15 +143,6 @@ code{font:600 .9em var(--sans);padding:2px 7px;border:1px solid var(--line);bord
 .win small{display:block;font-size:11.5px;color:var(--mist);min-height:15px;font-variant-numeric:tabular-nums}
 .win[data-done="true"] .bar i{background:linear-gradient(90deg,#4fbf8a,#82dfb1)}
 
-/* o servidor */
-.grid{display:grid;gap:12px}
-@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:960px){.grid{grid-template-columns:repeat(3,1fr)}}
-.feat{padding:18px 20px 20px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,transform .2s}
-.feat:hover{border-color:#6b3a58;transform:translateY(-2px)}
-.feat p{margin:0;color:#c9bacd;font-size:15px}
-.feat .tag{display:inline-block;margin:0 0 8px;padding:2px 9px;border-radius:99px;background:#ff8fb71a;color:var(--rose-hi);font-size:12.5px;font-weight:700}
-
 /* dúvidas: o ícone é a estrela da logo, no lugar do + */
 .faq{background:linear-gradient(180deg,var(--plum2),var(--night))}
 details{border-top:1px solid var(--line)}
@@ -189,10 +182,9 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
     <a class="brand" href="#"><img src="sigil.png" alt="">Incantum RP</a>
     <nav class="nav" aria-label="Seções">
       <a href="#instalar">Instalar</a>
-      <a href="#servidor">O servidor</a>
       <a href="#duvidas">Dúvidas</a>
     </nav>
-    <span class="status" id="status" role="status"></span>
+    <span class="status" data-state="loading" role="status">Consultando o servidor…</span>
     <a class="pill discord" href="https://discord.gg/7wycnCGxhq">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.3 5.4A17 17 0 0 0 15.1 4l-.5 1a15.7 15.7 0 0 0-5.2 0l-.5-1a17 17 0 0 0-4.2 1.4C2 9.4 1.3 13.3 1.6 17.1a17.2 17.2 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.3 12.3 0 0 0 10.8 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17.1 17.1 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7ZM8.7 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
       Discord
@@ -215,7 +207,10 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13m0 0-5-5m5 5 5-5M4 20h16"/></svg>
         Baixar o launcher
       </a>
-      <a class="ghost" href="#instalar">Como instalar</a>
+      <div class="buy-row">
+        <a class="ghost" href="#instalar">Como instalar</a>
+        <span class="status" data-state="loading" role="status">Consultando o servidor…</span>
+      </div>
     </div>
     <ul class="chips" aria-label="Requisitos rápidos">
       <li><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.5v6.5H3zM11.5 4.4 21 3v8h-9.5zM3 12.5h7.5V19L3 18zM11.5 12.5H21V21l-9.5-1.4z"/></svg><span><b>Windows 10 e 11</b>, cerca de 390 MB</span></li>
@@ -306,21 +301,6 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   </div>
 </section>
 
-<section id="servidor">
-  <div class="wrap">
-    <h2>O que só o Incantum tem</h2>
-    <p class="sub">Sistemas criados para o servidor, não mods prontos.</p>
-    <div class="grid">
-      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21 11 13M21 3l-8 8M14 4l6 6M8 20l-4-4M12 12l.01 0"/></svg></div><h3>Duelo de Poder</h3><p>Quando dois feitiços se encontram, vira um confronto de varinhas decidido por reflexo e teclas.</p></article>
-      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M12 7.200v4M12 11.200 6 16M12 11.200 18 16"/></svg></div><h3>Árvore de 55 talentos</h3><p>Escolhas com efeito real: mana, recarga, escudo, passivas e feitiços que mudam o seu jeito de lutar.</p></article>
-      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11.500V16c0 1.500 3 3 6 3s6-1.500 6-3v-4.500"/></svg></div><h3>Escola viva</h3><p>Pontos de casa, exames, calendário letivo e professores com matérias e feitiços próprios.</p></article>
-      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="7" r="3"/><path d="m3 21 9-9M6 18l-2-2"/></svg></div><h3>Quadribol com transmissão</h3><p>Formações de time, auras no campo e uma vista de TV para acompanhar as partidas.</p></article>
-      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg></div><h3>Ateliê com mais de 450 peças</h3><p>Roupas de verdade do jogo, provador, mala e preços por raridade nas lojas do servidor.</p></article>
-      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.900 5.500 5.500 0 0 1 10.600-1A4.500 4.500 0 0 1 17 18zM9 21h6"/></svg></div><h3>Aparatus em forma de fumaça</h3><p>Aperte F7 para assumir a forma Aparatus. Enquanto estiver nela, nada de feitiços.</p></article>
-    </div>
-  </div>
-</section>
-
 <section class="faq" id="duvidas">
   <div class="wrap">
     <h2>Não consegue entrar?</h2>
@@ -380,18 +360,17 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   upBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
 
   // Status do servidor. Uma rotina do GitHub testa a porta de jogo por UDP, como o launcher faz,
-  // e publica o resultado em status.json. Sem dado recente (mais de 30 min), o selo não aparece.
+  // e publica o resultado em status.json. Sem dado recente (mais de 20 min), o selo fica cinza.
   var STATUS_URL = 'https://raw.githubusercontent.com/TheDevAndrew/incantum-launcher/status/status.json';
-  var chip = document.getElementById('status');
+  var chips = document.querySelectorAll('.status');
+  function show(state, text, title) { chips.forEach(function (c) { c.dataset.state = state; c.textContent = text; c.title = title || ''; }); }
   function loadStatus() {
     fetch(STATUS_URL, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      var age = d && d.checkedAt ? Date.now() - Date.parse(d.checkedAt) : NaN;
       var labels = { online: 'Servidor ligado', opening: 'Servidor abrindo', offline: 'Servidor desligado' };
-      if (!d || isNaN(age) || age > 30 * 60 * 1000 || !labels[d.state]) { chip.removeAttribute('data-state'); return; }
-      chip.dataset.state = d.state;
-      chip.textContent = labels[d.state];
-      chip.title = 'Verificado há ' + Math.max(1, Math.round(age / 60000)) + ' min';
-    }).catch(function () { chip.removeAttribute('data-state'); });
+      var age = d && d.checkedAt ? Date.now() - Date.parse(d.checkedAt) : NaN;
+      if (!d || isNaN(age) || age > 20 * 60 * 1000 || !labels[d.state]) { show('unknown', 'Status sem verificação recente', 'O launcher mostra o status em tempo real.'); return; }
+      show(d.state, labels[d.state], 'Verificado há ' + Math.max(1, Math.round(age / 60000)) + ' min');
+    }).catch(function () { show('unknown', 'Status sem verificação recente', 'O launcher mostra o status em tempo real.'); });
   }
   loadStatus(); setInterval(loadStatus, 5 * 60 * 1000);
 
