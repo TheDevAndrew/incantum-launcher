@@ -542,7 +542,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   function show(state, text, title) {
     chips.forEach(function (c) {
       var mudou = c.dataset.state !== state;
-      c.dataset.state = state; c.textContent = text; c.title = title;
+      c.dataset.state = state; c.textContent = text; c.removeAttribute('title');   // sem dica ao passar o mouse (pedido do dono)
       if (mudou) { c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap'); }   // ao aparecer ou trocar de estado, o selo "estala" uma vez
     });
   }
