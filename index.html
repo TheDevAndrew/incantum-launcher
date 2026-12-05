@@ -112,8 +112,18 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 }
 .steps li:hover,.access:hover{border-color:rgba(255,143,183,.5);box-shadow:0 0 24px rgba(255,143,183,.3)}
 .pill:hover{filter:drop-shadow(0 0 10px rgba(255,143,183,.45))}
-.pill-footer{padding:12px 20px;font-size:15px;background:#150e1d}
-.pill-footer svg{width:22px;height:22px}
+.pill-footer{padding:12px 20px;font-size:15px;background:#150e1d;position:relative;overflow:hidden;border-color:#ff8fb766;transition:background .25s,border-color .25s,filter .3s,transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
+.pill-footer svg{width:22px;height:22px;color:var(--rose);transition:color .25s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+.pill-footer:after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,143,183,.38),transparent);transform:translateX(-160%) skewX(-14deg)}
+.pill-footer:hover{background:#2a1535;border-color:var(--rose);transform:translateY(-2px);box-shadow:0 10px 26px -12px #ff8fb7aa}
+.pill-footer:hover svg{color:var(--rose-hi);transform:rotate(-12deg) scale(1.15)}
+.pill-footer:active{transform:translateY(0)}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 #ff8fb722}50%{box-shadow:0 0 0 7px #ff8fb700,0 0 18px -2px #ff8fb744}}
+@media(prefers-reduced-motion:no-preference){
+  .pill-footer{animation:breathe 3.6s ease-in-out infinite}
+  .pill-footer:after{animation:sheen 4.6s ease-in-out infinite}
+  .pill-footer:hover{animation:none}
+}
 .ghost{font-weight:600;color:var(--silver);text-decoration:none;border-bottom:1px solid #ffffff55;padding:2px 0;font-size:15px;align-self:center}
 .ghost:hover{border-color:var(--rose)}
 @media(max-width:760px){.ghost{align-self:flex-start}}
@@ -199,7 +209,23 @@ summary::-webkit-details-marker{display:none}
 summary:after{content:"";flex:none;width:24px;height:24px;background:var(--rose);-webkit-mask:var(--spark) center/contain no-repeat;mask:var(--spark) center/contain no-repeat;opacity:.75;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .2s,background .2s}
 summary:hover:after{opacity:1}
 details[open] summary:after{transform:rotate(90deg) scale(1.18);opacity:1;background:var(--rose-hi)}
-details p{margin:0 0 16px;color:#dccfe0;max-width:66ch;font-size:16px}
+details p{margin:0 0 16px;padding-left:14px;color:#dccfe0;max-width:66ch;font-size:16px}
+/* a linha reage ao mouse: barra rosa cresce na borda, titulo desliza, fundo acende; aberta, o titulo fica rosa-claro */
+details{position:relative;display:flow-root;transition:background .35s}
+details:before{content:"";position:absolute;left:0;top:-1px;bottom:0;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,var(--rose-hi),var(--wine));transform:scaleY(0);transform-origin:top;transition:transform .4s cubic-bezier(.3,1,.4,1)}
+details:hover,details[open]{background:linear-gradient(90deg,rgba(255,143,183,.08),transparent 70%)}
+details:hover:before,details[open]:before{transform:scaleY(1)}
+summary{transition:padding-left .3s cubic-bezier(.3,1,.4,1),color .25s}
+details:hover summary,details[open] summary{padding-left:14px}
+details[open] summary{color:var(--rose-hi)}
+details.anim{overflow:hidden}
+/* a frase entra palavra por palavra (o script envolve cada palavra em .w), com leve desfoque e subida */
+.w{display:inline-block;white-space:pre}
+@keyframes word-in{from{opacity:0;transform:translateY(7px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+@media(prefers-reduced-motion:no-preference){
+  details .w{opacity:0}
+  details[open] .w{animation:word-in .55s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(120ms + var(--i) * 22ms)}
+}
 
 /* rodapé */
 footer{padding:34px 0 48px;border-top:1px solid var(--line);background:#09070d;color:var(--mist);font-size:14.5px}
@@ -406,6 +432,36 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   upBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+
+  // duvidas: cada palavra vira um <span class="w"> (o texto e os links <b>/<a> continuam iguais) e a caixa abre/fecha deslizando
+  document.querySelectorAll('details p').forEach(function (p) {
+    var n = 0, walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (t) {
+      var frag = document.createDocumentFragment();
+      t.nodeValue.split(/(\s+)/).forEach(function (part) {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+        var s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', Math.min(n++, 40)); s.textContent = part; frag.appendChild(s);
+      });
+      t.parentNode.replaceChild(frag, t);
+    });
+  });
+  document.querySelectorAll('details').forEach(function (d) {
+    var sum = d.querySelector('summary'), run = null;
+    sum.addEventListener('click', function (e) {
+      if (reduce || !d.animate) return;                  // sem animacao: o navegador abre/fecha do jeito normal
+      e.preventDefault();
+      if (run) run.cancel();
+      var opening = !d.open, from = d.offsetHeight;
+      d.classList.add('anim');
+      if (opening) d.open = true;
+      var to = opening ? d.scrollHeight : sum.offsetHeight;
+      run = d.animate({ height: [from + 'px', to + 'px'] }, { duration: opening ? 420 : 280, easing: 'cubic-bezier(.3,1,.4,1)' });
+      run.onfinish = function () { if (!opening) d.open = false; d.classList.remove('anim'); run = null; };
+      run.oncancel = function () { d.classList.remove('anim'); };
+    });
+  });
 
   // a arte acompanha o mouse (como a logo do launcher): so com mouse de verdade e sem "reduzir movimento"
   var hero = document.querySelector('.hero');
