@@ -78,8 +78,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 @media(max-width:520px){.brand span{display:none}.top .wrap{gap:10px}}
 
 /* topo da página: cabe na primeira tela, com o botão de download à vista */
-.hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;height:clamp(560px,100svh,900px);overflow:hidden;background:var(--night)}
-.hero>img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;z-index:-2}
+/* fundo solido com os brilhos do launcher de verdade (nao mais foto): mesmo gradiente do .hero do Incantum Launcher */
+.hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;height:clamp(560px,100svh,900px);overflow:hidden;background:radial-gradient(ellipse 60% 90% at 53% 112%,#783c5d 0,transparent 43%),radial-gradient(ellipse 60% 90% at 30% 54%,#33203c,transparent 57%),linear-gradient(117deg,#10101c,#221526 56%,#14101c)}
+.hero>img.art{position:absolute;inset:0;margin:auto;width:min(48vw,420px);max-height:58%;height:auto;object-fit:contain;z-index:-2;filter:drop-shadow(0 20px 46px #000c) drop-shadow(0 0 70px #ff8fb73a)}
 .hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d0a1299 0,transparent 16%,transparent 52%,#0d0a12d9 78%,var(--night) 100%)}
 /* movimento do topo (o mesmo do launcher): ceu que deriva, orbitas que se deslocam, brilhos que cintilam e a arte que acompanha o mouse */
 .fx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -95,7 +96,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 .fx .dust i:nth-child(5){left:92%;top:44%;width:13px;height:13px}
 .fx .dust i:nth-child(6){left:36%;top:14%;width:9px;height:9px}
 .fx .dust i:nth-child(7){left:55%;top:8%;width:12px;height:12px}
-.hero>img.art{scale:1.05;will-change:translate}
+.hero>img.art{will-change:translate}
 @media(prefers-reduced-motion:no-preference){
   .fx .sky{animation:sky-drift 36s ease-in-out infinite alternate}
   .fx .orbit:after{animation:orbit-shift 19s ease-in-out infinite alternate}
@@ -175,11 +176,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 @media(max-height:760px) and (min-width:761px){.headline{font-size:clamp(26px,3vw,34px)}.lead{display:none}.chips li:nth-child(n+3){display:none}}
 @media(max-height:620px) and (min-width:761px){.chips{display:none}}
 @media(max-width:760px){
-  .hero{display:block;height:auto}
-  .hero>img.art{position:relative;inset:auto;height:auto;aspect-ratio:16/10;display:block}
-  .hero:before{inset:0 0 auto 0;aspect-ratio:16/10;height:auto;background:linear-gradient(180deg,#0d0a1299 0,transparent 22%,transparent 62%,var(--night) 100%)}
-  .fx{inset:0 0 auto 0;aspect-ratio:16/10;height:auto}
-  .hero-inner{grid-template-columns:1fr;margin-top:-26px;position:relative;padding-bottom:30px}
+  .hero>img.art{width:min(62vw,300px);max-height:34%}
+  .hero-inner{grid-template-columns:1fr;position:relative;padding-bottom:30px}
   .lead{display:none}
   .headline{margin-bottom:2px}
 }
@@ -318,7 +316,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
 
 <main>
 <div class="hero">
-  <img class="art" src="hero-castelo.jpg" width="1920" height="1081" alt="Incantum: um castelo sobre a colina sob uma lua rosa, com o nome do servidor em letras de metal">
+  <img class="art" src="incantum-logo.png" width="900" height="333" alt="Incantum">
   <div class="fx" aria-hidden="true"><div class="sky"></div><div class="orbit"></div><div class="dust"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
   <div class="wrap hero-inner">
     <h1 class="sr">Incantum RP, servidor de roleplay de Hogwarts Legacy</h1>
