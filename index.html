@@ -112,6 +112,20 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 }
 .steps li:hover,.access:hover{border-color:rgba(255,143,183,.5);box-shadow:0 0 24px rgba(255,143,183,.3)}
 .pill:hover{filter:drop-shadow(0 0 10px rgba(255,143,183,.45))}
+/* header: links Instalar/Duvidas com linha rosa que cresce e marca a secao visivel; botao Discord com o mesmo tratamento do rodape */
+.nav a{position:relative;transition:color .25s,background .25s,transform .25s cubic-bezier(.3,1.4,.5,1)}
+.nav a:after{content:"";position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--wine),var(--rose-hi));transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.3,1,.4,1)}
+.nav a:hover,.nav a.on{color:#fff;background:linear-gradient(180deg,transparent,rgba(255,143,183,.12))}
+.nav a:hover{transform:translateY(-1px)}
+.nav a:hover:after,.nav a.on:after{transform:scaleX(1)}
+.nav a.on{color:var(--rose-hi)}
+.pill.discord{position:relative;overflow:hidden;border-color:#ff8fb766;transition:background .25s,border-color .25s,filter .3s,transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
+.pill.discord svg{color:var(--rose);transition:color .25s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+.pill.discord:after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,143,183,.38),transparent);transform:translateX(-160%) skewX(-14deg)}
+.pill.discord:hover{background:#2a1535;border-color:var(--rose);transform:translateY(-1px);box-shadow:0 8px 22px -12px #ff8fb7aa}
+.pill.discord:hover svg{color:var(--rose-hi);transform:rotate(-12deg) scale(1.15)}
+.pill.discord:active{transform:none}
+@media(prefers-reduced-motion:no-preference){.pill.discord:after{animation:sheen 5.2s ease-in-out infinite;animation-delay:-2.6s}.pill.discord:hover:after{animation:none}}
 .pill-footer{padding:12px 20px;font-size:15px;background:#150e1d;position:relative;overflow:hidden;border-color:#ff8fb766;transition:background .25s,border-color .25s,filter .3s,transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
 .pill-footer svg{width:22px;height:22px;color:var(--rose);transition:color .25s,transform .45s cubic-bezier(.3,1.6,.5,1)}
 .pill-footer:after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,143,183,.38),transparent);transform:translateX(-160%) skewX(-14deg)}
@@ -462,6 +476,19 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
       run.oncancel = function () { d.classList.remove('anim'); };
     });
   });
+
+  // header: o link da secao que ocupa a tela fica marcado
+  (function () {
+    var links = {}, secs = [];
+    document.querySelectorAll('.nav a[href^="#"]').forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); if (s) { links[s.id] = a; secs.push(s); } });
+    if (!secs.length) return;
+    function spy() {
+      var y = window.scrollY + window.innerHeight * 0.35, cur = null;
+      secs.forEach(function (s) { if (s.offsetTop <= y && y < s.offsetTop + s.offsetHeight) cur = s.id; });
+      Object.keys(links).forEach(function (id) { links[id].classList.toggle('on', id === cur); if (id === cur) links[id].setAttribute('aria-current', 'true'); else links[id].removeAttribute('aria-current'); });
+    }
+    window.addEventListener('scroll', spy, { passive: true }); window.addEventListener('resize', spy); spy();
+  })();
 
   // a arte acompanha o mouse (como a logo do launcher): so com mouse de verdade e sem "reduzir movimento"
   var hero = document.querySelector('.hero');
