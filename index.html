@@ -207,7 +207,10 @@ code{font:600 .9em var(--sans);padding:2px 7px;border:1px solid var(--line);bord
 .access .ico{margin:0;flex:none;background:#3a1a3c;border-color:#8e2a5c}
 .access b{display:block;margin-bottom:2px}
 .access p{margin:0;color:#d8c8d9;font-size:15px}
-.access mark{background:linear-gradient(90deg,#e26cff,#718cbe);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:700}
+/* em PIXELS, nao em %: com o fundo maior que o texto, % inverte o sentido (testado e confirmado à parte); px desloca pro lado certo */
+.access mark{background:linear-gradient(90deg,#e26cff,#718cbe,#e26cff);background-size:90px 100%;background-position:0 0;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:700}
+@keyframes bruxo-gradiente{to{background-position:90px 0}}
+@media(prefers-reduced-motion:no-preference){.access mark{animation:bruxo-gradiente 4s linear infinite}}
 .tip{margin:12px 0 0;color:var(--mist);font-size:14.5px}
 
 /* atualiza sozinho */
