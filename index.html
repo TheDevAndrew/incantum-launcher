@@ -41,7 +41,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 .nav a{padding:8px 12px;border-radius:999px;color:#dccfe0;text-decoration:none;font-size:15px;font-weight:500}
 .nav a:hover{background:#ffffff12;color:#fff}
 @media(min-width:900px){.nav{display:flex}}
-.pill{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;font:600 14.5px/1 var(--sans);text-decoration:none;border:1px solid #ffffff40;color:var(--silver);background:#0d0a1266;transition:background .18s,border-color .18s}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;font:600 14.5px/1 var(--sans);text-decoration:none;border:1px solid #ffffff40;color:var(--silver);background:#0d0a1266;transition:background .18s,border-color .18s,filter .3s}
 .pill:hover{background:#ffffff18;border-color:#ffffff80}
 .pill svg{width:18px;height:18px}
 .pill.primary{background:var(--rose);border-color:var(--rose);color:#2a0a1b;font-weight:700}
@@ -102,6 +102,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 .cta:hover{background:var(--rose-hi);box-shadow:0 0 0 6px #ff8fb722,0 14px 34px -10px #ff8fb7aa}
 .cta:active{transform:translateY(1px)}
 .cta svg{width:20px;height:20px;flex:none}
+/* efeito dos botoes e cards (tecnica vista no metropole.gg, com as nossas cores): faixa de luz inclinada que varre o botao, card que acende ao passar o mouse */
+.cta,.pill.primary{position:relative;overflow:hidden}
+.cta:after,.pill.primary:after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-160%) skewX(-14deg)}
+@keyframes sheen{0%,55%{transform:translateX(-160%) skewX(-14deg)}100%{transform:translateX(380%) skewX(-14deg)}}
+@media(prefers-reduced-motion:no-preference){
+  .cta:after,.pill.primary:after{animation:sheen 3.4s ease-in-out infinite}
+  .pill.primary:after{animation-delay:-1.7s}
+}
+.steps li:hover,.access:hover{border-color:rgba(255,143,183,.5);box-shadow:0 0 24px rgba(255,143,183,.3)}
+.pill:hover{filter:drop-shadow(0 0 10px rgba(255,143,183,.45))}
 .ghost{font-weight:600;color:var(--silver);text-decoration:none;border-bottom:1px solid #ffffff55;padding:2px 0;font-size:15px;align-self:center}
 .ghost:hover{border-color:var(--rose)}
 @media(max-width:760px){.ghost{align-self:flex-start}}
@@ -131,7 +141,7 @@ h3{margin:0 0 4px;font:700 17px/1.25 var(--sans)}
 /* passos */
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:step}
 @media(min-width:820px){.steps{grid-template-columns:repeat(3,1fr)}}
-.steps li{position:relative;padding:18px 20px 20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(170deg,#1f1329,var(--card))}
+.steps li{position:relative;padding:18px 20px 20px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(70% 60% at 85% 0,rgba(255,143,183,.10),transparent 65%),linear-gradient(170deg,#1f1329,var(--card));transition:border-color .3s,box-shadow .3s}
 .steps li:before{counter-increment:step;content:counter(step);position:absolute;right:16px;top:8px;font:800 40px/1 var(--sans);color:#ffffff10}
 .steps p{margin:0;color:#cdbfd0;font-size:15px}
 .ico{width:40px;height:40px;margin-bottom:10px;display:grid;place-items:center;border:1px solid #5b3a66;border-radius:10px;background:#2a1838;color:var(--rose)}
@@ -139,7 +149,7 @@ h3{margin:0 0 4px;font:700 17px/1.25 var(--sans)}
 code{font:600 .9em var(--sans);padding:2px 7px;border:1px solid var(--line);border-radius:5px;background:#1a1024;white-space:nowrap}
 
 /* regras de acesso: o que a pessoa precisa para entrar */
-.access{margin-top:14px;border:1px solid #7a2f58;border-radius:14px;background:linear-gradient(135deg,#2a1230,#170f21 70%);overflow:hidden}
+.access{margin-top:14px;border:1px solid #7a2f58;border-radius:14px;background:linear-gradient(135deg,#2a1230,#170f21 70%);overflow:hidden;transition:border-color .3s,box-shadow .3s}
 .access>h3{margin:0;padding:14px 20px;border-bottom:1px solid #5a2a48;font-size:16px;color:var(--rose-hi);background:#ff8fb70f}
 .access ul{list-style:none;margin:0;padding:0;display:grid}
 @media(min-width:820px){.access ul{grid-template-columns:repeat(3,1fr)}.access li+li{border-left:1px solid #4a2a46}}
@@ -422,9 +432,9 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   function loadStatus() {
     fetch(STATUS_URL, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       var age = d && d.checkedAt ? Date.now() - Date.parse(d.checkedAt) : NaN;
-      if (!d || isNaN(age) || !labels[d.state] || age > 2 * 86400000) { hide(); return; }
-      var old = age > 20 * 60 * 1000;
-      show(d.state, labels[d.state] + (old ? ' · há ' + ago(age) : ''), 'Última verificação há ' + ago(age) + (old ? '. O launcher mostra o status em tempo real.' : ''));
+      // a rotina roda a cada 10 min: se o dado passou de 45 min ela falhou, e e melhor nao mostrar nada do que mostrar um estado velho
+      if (!d || isNaN(age) || !labels[d.state] || age > 45 * 60 * 1000) { hide(); return; }
+      show(d.state, labels[d.state], 'Verificado há ' + ago(age));   // a idade fica so na dica (ao passar o mouse), nao no texto
     }).catch(hide);
   }
   loadStatus(); setInterval(loadStatus, 5 * 60 * 1000);
