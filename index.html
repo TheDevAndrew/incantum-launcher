@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Incantum RP · Baixar o launcher</title>
+<meta name="description" content="Baixe o Incantum Launcher e entre no servidor de roleplay de Hogwarts Legacy.">
+<style>
+:root{color-scheme:dark;font-family:"Segoe UI",system-ui,Arial,sans-serif;--bg:#0c0a10;--panel:#17121b;--line:#40303d;--text:#f4eaf1;--muted:#bcb1bd;--pink:#ff92b9;--pink2:#ffbad2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 50% 120%,#783c5d 0,transparent 45%),radial-gradient(ellipse at 25% 20%,#33203c,transparent 55%),var(--bg)}
+main{max-width:760px;margin:0 auto;padding:clamp(28px,6vw,72px) 16px 64px}
+.kicker{margin:0 0 8px;text-transform:uppercase;letter-spacing:.19em;font-size:11px;font-weight:650;color:#efd4df}
+h1{margin:0 0 12px;font-size:clamp(30px,6vw,46px);letter-spacing:-.04em;line-height:1.05}
+.lead{color:#d3c4d1;line-height:1.6;margin:0 0 28px;max-width:56ch}
+.cta{display:inline-flex;align-items:center;gap:12px;padding:15px 26px;color:#270717;background:var(--pink);border:1px solid #ffb7cf;border-radius:6px;font-weight:700;font-size:16px;text-decoration:none;transition:background .16s}
+.cta:hover{background:var(--pink2)}
+.cta:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.meta{margin:12px 0 0;color:var(--muted);font-size:13px}
+section{margin-top:40px;padding:22px 22px 8px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+h2{margin:0 0 14px;font-size:18px;letter-spacing:-.02em}
+ol{margin:0;padding-left:20px;line-height:1.7;color:#e6d9e3}
+li{margin-bottom:10px}
+details{margin:0 0 14px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+details p{color:#d3c4d1;line-height:1.6;margin:10px 0 4px}
+kbd{padding:1px 6px;border:1px solid var(--line);border-radius:4px;background:#0c0a10;font:inherit;font-size:.92em}
+a{color:#f5a8c5}
+footer{margin-top:36px;color:var(--muted);font-size:13px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Incantum <span aria-hidden="true">/</span> Roleplay</p>
+  <h1>Baixe o Incantum Launcher</h1>
+  <p class="lead">Instale uma vez. O launcher se atualiza sozinho, inclusive o ArcaneMP e os arquivos do servidor, sem precisar baixar tudo de novo.</p>
+  <a class="cta" id="download" href="#">Baixar para Windows <span aria-hidden="true">↓</span></a>
+  <p class="meta">Windows 10 ou 11 · precisa do Hogwarts Legacy instalado (Steam ou Epic).</p>
+
+  <section aria-labelledby="como">
+    <h2 id="como">Como instalar</h2>
+    <ol>
+      <li>Clique com o botão direito no ZIP e escolha <b>Extrair tudo</b>. Não abra de dentro do ZIP.</li>
+      <li>Abra a pasta extraída e execute <b>Incantum Launcher.exe</b>.</li>
+      <li>Entre com o Discord. Quando a staff aprovar sua conta, o botão <b>Jogar</b> libera.</li>
+    </ol>
+    <p class="meta">Na primeira vez o jogo pode demorar alguns minutos para abrir. Não feche.</p>
+  </section>
+
+  <section aria-labelledby="aviso">
+    <h2 id="aviso">O Windows ou o antivírus avisou algo?</h2>
+    <details>
+      <summary>Apareceu "O Windows protegeu o computador"</summary>
+      <p>Clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>. Isso só aparece na primeira vez, porque o launcher ainda não tem assinatura digital paga.</p>
+    </details>
+    <details>
+      <summary>O antivírus apagou ou bloqueou arquivos</summary>
+      <p>O ArcaneMP precisa entrar no processo do jogo para funcionar, e alguns antivírus confundem isso com ameaça. Restaure os arquivos no histórico de proteção e adicione a pasta do Incantum Launcher às exclusões. No Windows Defender: Segurança do Windows → Proteção contra vírus → Gerenciar configurações → Exclusões.</p>
+    </details>
+    <details>
+      <summary>Quero ter certeza do arquivo que baixei</summary>
+      <p>Baixe somente por este site. Os arquivos são conferidos por hash (SHA-256) a cada atualização, e o launcher recusa qualquer arquivo diferente do que a staff publicou.</p>
+    </details>
+  </section>
+
+  <footer>Dúvidas? Chame a staff no <a href="https://discord.gg/7wycnCGxhq">Discord do Incantum</a>.</footer>
+</main>
+<script>
+  // Publicar.ps1 mantem o instalador na release "dados" do repositorio abaixo.
+  var REPO = 'TheDevAndrew/incantum-launcher';
+  document.getElementById('download').href = 'https://github.com/' + REPO + '/releases/download/dados/Incantum-Launcher-Windows.zip';
+</script>
+</body>
+</html>
