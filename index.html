@@ -16,8 +16,12 @@
 <style>
 :root{
   color-scheme:dark;
-  --night:#0d0a12; --plum:#241532; --plum2:#1a1024; --rose:#ff8fb7; --rose-hi:#ffb8d1; --silver:#eee6f1; --wine:#8e2a5c; --mist:#b9aabd; --line:#3a2a45; --card:#150e1d;
+  --night:#0d0a12; --plum2:#1a1024; --rose:#ff8fb7; --rose-hi:#ffb8d1; --silver:#eee6f1; --wine:#8e2a5c; --mist:#b9aabd; --line:#3a2a45; --card:#150e1d;
+  /* as mesmas cores do indicador do launcher: verde, amarelo e vermelho */
+  --ok:#80dfb1; --warn:#f2c27a; --bad:#ff92a6;
   --sans:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+  /* estrela de quatro pontas, igual aos brilhos da logo */
+  --spark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1C12.6 7.5 16.5 11.4 23 12 16.5 12.6 12.6 16.5 12 23 11.4 16.5 7.5 12.6 1 12 7.5 11.4 11.4 7.5 12 1Z'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
@@ -30,77 +34,94 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 /* topo fixo */
 .top{position:fixed;inset:0 0 auto 0;z-index:20;transition:background .25s,border-color .25s;border-bottom:1px solid transparent}
 .top.solid{background:#0d0a12e8;backdrop-filter:blur(10px);border-color:var(--line)}
-.top .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.top .wrap{display:flex;align-items:center;gap:12px;height:64px}
 .brand{display:flex;align-items:center;gap:11px;margin-right:auto;text-decoration:none;color:var(--silver);font:700 19px/1 var(--sans);letter-spacing:-.01em}
 .brand img{width:32px;height:32px}
-.nav{display:none;gap:4px}
+.nav{display:none;gap:2px}
 .nav a{padding:8px 12px;border-radius:999px;color:#dccfe0;text-decoration:none;font-size:15px;font-weight:500}
 .nav a:hover{background:#ffffff12;color:#fff}
 @media(min-width:900px){.nav{display:flex}}
 .pill{display:inline-flex;align-items:center;gap:9px;padding:9px 16px;border-radius:999px;font:600 14.5px/1 var(--sans);text-decoration:none;border:1px solid #ffffff40;color:var(--silver);background:#0d0a1266;transition:background .18s,border-color .18s}
 .pill:hover{background:#ffffff18;border-color:#ffffff80}
 .pill svg{width:18px;height:18px}
+.pill.primary{background:var(--rose);border-color:var(--rose);color:#2a0a1b;font-weight:700}
+.pill.primary:hover{background:var(--rose-hi);border-color:var(--rose-hi)}
+.status{display:none;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;border:1px solid #ffffff30;background:#0d0a1288;font:600 13.5px/1 var(--sans);color:var(--silver);white-space:nowrap}
+.status[data-state]{display:inline-flex}
+.status:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mist)}
+.status[data-state=online]:before{background:var(--ok);box-shadow:0 0 0 4px #80dfb12e}
+.status[data-state=opening]:before{background:var(--warn);box-shadow:0 0 0 4px #f2c27a2e;animation:blink 1.4s ease-in-out infinite}
+.status[data-state=offline]:before{background:var(--bad);box-shadow:0 0 0 4px #ff92a62e}
+@keyframes blink{50%{opacity:.35}}
+@media(max-width:700px){.pill.discord,.status{display:none!important}}
 
-/* topo da página: arte oficial em tela cheia */
-.hero{position:relative;isolation:isolate;background:var(--night)}
-.hero>img.art{display:block;width:100%;height:auto;aspect-ratio:2.1/1;object-fit:cover;object-position:50% 30%}
-.hero:before{content:"";position:absolute;top:0;left:0;right:0;aspect-ratio:2.1/1;z-index:0;pointer-events:none;background:linear-gradient(180deg,#0d0a1299 0,transparent 18%,transparent 50%,var(--night) 100%)}
-.hero .wrap{position:relative;z-index:1;margin-top:calc(-1 * clamp(56px,8vw,120px));padding:0 0 clamp(48px,6vw,80px)}
-.headline{margin:0 0 12px;font:800 clamp(30px,4vw,46px)/1.08 var(--sans);letter-spacing:-.035em;max-width:26ch;text-wrap:balance;text-shadow:0 2px 24px #000a}
-.lead{margin:0 0 24px;max-width:62ch;color:#e6d9e8;font-size:clamp(17px,1.5vw,19px);text-shadow:0 1px 14px #000b}
-.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+/* topo da página: cabe na primeira tela, com o botão de download à vista */
+.hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;height:clamp(560px,100svh,900px);overflow:hidden;background:var(--night)}
+.hero>img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;z-index:-2}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d0a1299 0,transparent 16%,transparent 52%,#0d0a12d9 78%,var(--night) 100%)}
+.hero-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 40px;align-items:end;padding-bottom:clamp(22px,3.4vw,40px)}
+.headline{margin:0 0 8px;font:800 clamp(28px,3.4vw,42px)/1.08 var(--sans);letter-spacing:-.035em;max-width:24ch;text-wrap:balance;text-shadow:0 2px 24px #000a}
+.lead{margin:0;max-width:56ch;color:#e6d9e8;font-size:clamp(16px,1.3vw,18px);text-shadow:0 1px 14px #000b}
+.buy{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .cta{display:inline-flex;align-items:center;gap:12px;padding:16px 28px;color:#2a0a1b;background:var(--rose);border-radius:999px;font:700 17px/1 var(--sans);text-decoration:none;box-shadow:0 10px 30px -10px #ff8fb788;transition:background .18s,box-shadow .18s,transform .18s}
 .cta:hover{background:var(--rose-hi);box-shadow:0 0 0 6px #ff8fb722,0 14px 34px -10px #ff8fb7aa}
 .cta:active{transform:translateY(1px)}
 .cta svg{width:20px;height:20px;flex:none}
-.ghost{font-weight:600;color:var(--silver);text-decoration:none;border-bottom:1px solid #ffffff55;padding:4px 0}
+.ghost{font-weight:600;color:var(--silver);text-decoration:none;border-bottom:1px solid #ffffff55;padding:2px 0;font-size:15px;align-self:center}
 .ghost:hover{border-color:var(--rose)}
-.chips{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0;padding:0;list-style:none}
-.chips li{display:flex;align-items:center;gap:9px;padding:9px 14px;border:1px solid #ffffff2e;border-radius:10px;background:#0d0a1299;backdrop-filter:blur(6px);font-size:14.5px;line-height:1.2}
-.chips svg{width:18px;height:18px;flex:none;color:var(--rose)}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 0;padding:0;list-style:none}
+.chips li{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #ffffff2e;border-radius:10px;background:#0d0a1299;backdrop-filter:blur(6px);font-size:14px;line-height:1.2}
+.chips svg{width:17px;height:17px;flex:none;color:var(--rose)}
 .chips b{font-weight:700}
-
+/* telas baixas: só o essencial, para a logo da arte nunca ficar coberta */
+@media(max-height:760px) and (min-width:761px){.headline{font-size:clamp(26px,3vw,34px)}.lead{display:none}.chips li:nth-child(n+3){display:none}}
+@media(max-height:620px) and (min-width:761px){.chips{display:none}}
 @media(max-width:760px){
-  .hero>img.art,.hero:before{aspect-ratio:16/10}
-  .hero .wrap{padding-bottom:44px}
+  .hero{display:block;height:auto}
+  .hero>img.art{position:relative;inset:auto;height:auto;aspect-ratio:16/10;display:block}
+  .hero:before{inset:0 0 auto 0;aspect-ratio:16/10;height:auto;background:linear-gradient(180deg,#0d0a1299 0,transparent 22%,transparent 62%,var(--night) 100%)}
+  .hero-inner{grid-template-columns:1fr;margin-top:-26px;position:relative;padding-bottom:30px}
+  .lead{display:none}
+  .headline{margin-bottom:2px}
 }
-.pill.primary{background:var(--rose);border-color:var(--rose);color:#2a0a1b;font-weight:700}
-.pill.primary:hover{background:var(--rose-hi);border-color:var(--rose-hi)}
-@media(max-width:520px){.pill.discord{display:none}}
-code{white-space:nowrap}
-
-/* seta flutuante: volta ao topo */
-.to-top{position:fixed;right:clamp(14px,2.4vw,28px);bottom:clamp(16px,3vw,32px);z-index:30;width:50px;height:50px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid #ffb7cf;background:var(--rose);color:#2a0a1b;cursor:pointer;box-shadow:0 10px 28px -8px #000c,0 0 0 0 #ff8fb700;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .25s,transform .25s,visibility .25s,background .18s,box-shadow .18s}
-.to-top.show{opacity:1;visibility:visible;transform:none}
-.to-top:hover{background:var(--rose-hi);box-shadow:0 10px 28px -8px #000c,0 0 0 6px #ff8fb722}
-.to-top svg{width:24px;height:24px}
 
 /* seções */
-section{padding:clamp(52px,7vw,92px) 0}
-h2{margin:0 0 12px;font:800 clamp(26px,3.6vw,36px)/1.1 var(--sans);letter-spacing:-.03em}
-.sub{margin:0 0 30px;color:#d3c4d1;max-width:60ch}
-h3{margin:0 0 6px;font:700 18px/1.25 var(--sans)}
+section{padding:clamp(34px,4.6vw,60px) 0}
+h2{margin:0 0 8px;font:800 clamp(24px,3vw,32px)/1.1 var(--sans);letter-spacing:-.03em}
+.sub{margin:0 0 22px;color:#d3c4d1;max-width:62ch;font-size:16px}
+h3{margin:0 0 4px;font:700 17px/1.25 var(--sans)}
 
 /* passos */
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:step}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:step}
 @media(min-width:820px){.steps{grid-template-columns:repeat(3,1fr)}}
-.steps li{position:relative;padding:22px 22px 24px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(170deg,#1f1329,var(--card))}
-.steps li:before{counter-increment:step;content:counter(step);position:absolute;right:18px;top:10px;font:800 44px/1 var(--sans);color:#ffffff10}
-.steps p{margin:0;color:#cdbfd0;font-size:15.5px}
-.ico{width:44px;height:44px;margin-bottom:14px;display:grid;place-items:center;border:1px solid #5b3a66;border-radius:11px;background:#2a1838;color:var(--rose)}
-.ico svg{width:22px;height:22px}
-.note{display:flex;gap:14px;margin-top:16px;padding:16px 18px;border:1px solid #6b4a2f;border-radius:12px;background:#2a1d1a66;color:#ead8c6;font-size:15.5px}
-.note svg{width:22px;height:22px;flex:none;color:#f2c27a;margin-top:2px}
-.note p{margin:0}
+.steps li{position:relative;padding:18px 20px 20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(170deg,#1f1329,var(--card))}
+.steps li:before{counter-increment:step;content:counter(step);position:absolute;right:16px;top:8px;font:800 40px/1 var(--sans);color:#ffffff10}
+.steps p{margin:0;color:#cdbfd0;font-size:15px}
+.ico{width:40px;height:40px;margin-bottom:10px;display:grid;place-items:center;border:1px solid #5b3a66;border-radius:10px;background:#2a1838;color:var(--rose)}
+.ico svg{width:21px;height:21px}
+code{font:600 .9em var(--sans);padding:2px 7px;border:1px solid var(--line);border-radius:5px;background:#1a1024;white-space:nowrap}
+
+/* regras de acesso: o que a pessoa precisa para entrar */
+.access{margin-top:14px;border:1px solid #7a2f58;border-radius:14px;background:linear-gradient(135deg,#2a1230,#170f21 70%);overflow:hidden}
+.access>h3{margin:0;padding:14px 20px;border-bottom:1px solid #5a2a48;font-size:16px;color:var(--rose-hi);background:#ff8fb70f}
+.access ul{list-style:none;margin:0;padding:0;display:grid}
+@media(min-width:820px){.access ul{grid-template-columns:repeat(3,1fr)}.access li+li{border-left:1px solid #4a2a46}}
+.access li{display:flex;gap:14px;padding:18px 20px}
+@media(max-width:819px){.access li+li{border-top:1px solid #4a2a46}}
+.access .ico{margin:0;flex:none;background:#3a1a3c;border-color:#8e2a5c}
+.access b{display:block;margin-bottom:2px}
+.access p{margin:0;color:#d8c8d9;font-size:15px}
+.access mark{background:none;color:var(--rose-hi);font-weight:700}
+.tip{margin:12px 0 0;color:var(--mist);font-size:14.5px}
 
 /* atualiza sozinho */
-.auto{background:radial-gradient(ellipse 60% 90% at 78% 50%,#3a1f4a 0,transparent 66%),var(--night)}
-.auto .wrap{display:grid;gap:36px;align-items:center}
-@media(min-width:900px){.auto .wrap{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:64px}}
-.auto ul{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:12px}
-.auto li{display:flex;gap:12px;color:#dccfe0}
-.auto li svg{width:20px;height:20px;flex:none;margin-top:3px;color:var(--rose)}
-.sky{position:relative;aspect-ratio:1/1;max-width:480px;width:100%;margin-inline:auto}
+.auto{background:radial-gradient(ellipse 60% 90% at 80% 50%,#3a1f4a 0,transparent 66%),var(--night)}
+.auto .wrap{display:grid;gap:26px;align-items:center}
+@media(min-width:900px){.auto .wrap{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:56px}}
+.auto ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.auto li{display:flex;gap:12px;color:#dccfe0;font-size:15.5px}
+.auto li svg{width:19px;height:19px;flex:none;margin-top:3px;color:var(--rose)}
+.sky{position:relative;aspect-ratio:1/1;max-width:340px;width:100%;margin-inline:auto}
 .sky svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .map .ring{fill:none;stroke:#c28d9f;stroke-opacity:.28;stroke-width:1}
 .map .link{fill:none;stroke:var(--rose);stroke-opacity:.55;stroke-width:1.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
@@ -111,51 +132,51 @@ h3{margin:0 0 6px;font:700 18px/1.25 var(--sans)}
 .sky.in .star:nth-of-type(1){animation-delay:.3s}.sky.in .star:nth-of-type(2){animation-delay:.7s}.sky.in .star:nth-of-type(3){animation-delay:1.1s}.sky.in .star:nth-of-type(4){animation-delay:1.5s}.sky.in .star:nth-of-type(5){animation-delay:1.8s}.sky.in .star:nth-of-type(6){animation-delay:2.1s}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
-.win{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(80%,340px);padding:26px 24px 22px;text-align:center;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,#2a1838,#170f21);box-shadow:0 30px 60px -20px #000c,0 0 0 1px #ffffff08 inset}
-.win img{width:54px;height:54px;display:block;margin:0 auto 12px}
-.win b{display:block;font:700 18px/1.2 var(--sans);margin-bottom:4px;min-height:22px}
-.win span.msg{display:block;font-size:13.5px;color:#d3c4d1;min-height:21px}
-.bar{height:8px;margin:16px 0 8px;border-radius:99px;background:#2b1f33;border:1px solid #43304f;overflow:hidden}
+.win{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(86%,300px);padding:22px 20px 18px;text-align:center;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,#2a1838,#170f21);box-shadow:0 30px 60px -20px #000c,0 0 0 1px #ffffff08 inset}
+.win img{width:46px;height:46px;display:block;margin:0 auto 10px}
+.win b{display:block;font:700 16px/1.2 var(--sans);margin-bottom:3px;min-height:20px}
+.win span.msg{display:block;font-size:13px;color:#d3c4d1;min-height:19px}
+.bar{height:7px;margin:13px 0 7px;border-radius:99px;background:#2b1f33;border:1px solid #43304f;overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#d96b98,var(--rose),var(--rose-hi));transition:width .5s ease}
-.win small{display:block;font-size:12px;color:var(--mist);min-height:16px;font-variant-numeric:tabular-nums}
+.win small{display:block;font-size:11.5px;color:var(--mist);min-height:15px;font-variant-numeric:tabular-nums}
 .win[data-done="true"] .bar i{background:linear-gradient(90deg,#4fbf8a,#82dfb1)}
 
 /* o servidor */
-.grid{display:grid;gap:14px}
+.grid{display:grid;gap:12px}
 @media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:960px){.grid{grid-template-columns:repeat(3,1fr)}}
-.feat{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,transform .2s}
+.feat{padding:18px 20px 20px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,transform .2s}
 .feat:hover{border-color:#6b3a58;transform:translateY(-2px)}
-.feat p{margin:0;color:#c9bacd;font-size:15.5px}
+.feat p{margin:0;color:#c9bacd;font-size:15px}
+.feat .tag{display:inline-block;margin:0 0 8px;padding:2px 9px;border-radius:99px;background:#ff8fb71a;color:var(--rose-hi);font-size:12.5px;font-weight:700}
 
-/* requisitos */
-.reqs{background:linear-gradient(180deg,var(--plum2),var(--night))}
-.req{display:grid;gap:12px}
-@media(min-width:700px){.req{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1020px){.req{grid-template-columns:repeat(4,1fr)}}
-.req div{padding:18px 18px 20px;border:1px solid var(--line);border-radius:12px;background:#120b1a}
-.req b{display:block;margin-bottom:3px}
-.req span{color:#c9bacd;font-size:15.5px}
-
-/* dúvidas */
+/* dúvidas: o ícone é a estrela da logo, no lugar do + */
+.faq{background:linear-gradient(180deg,var(--plum2),var(--night))}
 details{border-top:1px solid var(--line)}
 details:last-of-type{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;font-weight:600;font-size:18px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 0;font-weight:600;font-size:17px}
 summary::-webkit-details-marker{display:none}
-summary:after{content:"+";flex:none;width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--rose);font-weight:500;transition:transform .2s,background .2s}
-details[open] summary:after{transform:rotate(45deg);background:#ff8fb71a}
-details p{margin:0 0 20px;color:#dccfe0;max-width:66ch}
-kbd,code{font:600 .9em var(--sans);padding:2px 7px;border:1px solid var(--line);border-radius:5px;background:#1a1024}
+summary:after{content:"";flex:none;width:24px;height:24px;background:var(--rose);-webkit-mask:var(--spark) center/contain no-repeat;mask:var(--spark) center/contain no-repeat;opacity:.75;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .2s,background .2s}
+summary:hover:after{opacity:1}
+details[open] summary:after{transform:rotate(90deg) scale(1.18);opacity:1;background:var(--rose-hi)}
+details p{margin:0 0 16px;color:#dccfe0;max-width:66ch;font-size:16px}
 
 /* rodapé */
-footer{padding:40px 0 56px;border-top:1px solid var(--line);background:#09070d;color:var(--mist);font-size:14.5px}
-footer .wrap{display:grid;gap:14px}
+footer{padding:34px 0 48px;border-top:1px solid var(--line);background:#09070d;color:var(--mist);font-size:14.5px}
+footer .wrap{display:grid;gap:12px}
 footer .copy{margin:0;color:var(--silver);font-weight:600}
 footer p{margin:0;max-width:92ch}
-footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px}
+footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
+
+/* seta flutuante: volta ao topo */
+.to-top{position:fixed;right:clamp(14px,2.4vw,28px);bottom:clamp(16px,3vw,32px);z-index:30;width:50px;height:50px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid #ffb7cf;background:var(--rose);color:#2a0a1b;cursor:pointer;box-shadow:0 10px 28px -8px #000c,0 0 0 0 #ff8fb700;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .25s,transform .25s,visibility .25s,background .18s,box-shadow .18s}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top:hover{background:var(--rose-hi);box-shadow:0 10px 28px -8px #000c,0 0 0 6px #ff8fb722}
+.to-top svg{width:24px;height:24px}
 
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  .status:before{animation:none!important}
   .map .link{animation:none!important;stroke-dashoffset:0}.map .star{animation:none!important;opacity:1}
   *{transition:none!important}
 }
@@ -169,35 +190,37 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px}
     <nav class="nav" aria-label="Seções">
       <a href="#instalar">Instalar</a>
       <a href="#servidor">O servidor</a>
-      <a href="#requisitos">Requisitos</a>
       <a href="#duvidas">Dúvidas</a>
     </nav>
-    <a class="pill primary" href="https://github.com/TheDevAndrew/incantum-launcher/releases/download/dados/Incantum-Launcher-Windows.zip">Baixar</a>
+    <span class="status" id="status" role="status"></span>
     <a class="pill discord" href="https://discord.gg/7wycnCGxhq">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.3 5.4A17 17 0 0 0 15.1 4l-.5 1a15.7 15.7 0 0 0-5.2 0l-.5-1a17 17 0 0 0-4.2 1.4C2 9.4 1.3 13.3 1.6 17.1a17.2 17.2 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.3 12.3 0 0 0 10.8 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17.1 17.1 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7ZM8.7 14.8c-1 0-1.800-.9-1.800-2s.8-2 1.800-2 1.800.9 1.800 2-.8 2-1.800 2Zm6.600 0c-1 0-1.800-.9-1.800-2s.8-2 1.800-2 1.800.9 1.800 2-.8 2-1.800 2Z"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.3 5.4A17 17 0 0 0 15.1 4l-.5 1a15.7 15.7 0 0 0-5.2 0l-.5-1a17 17 0 0 0-4.2 1.4C2 9.4 1.3 13.3 1.6 17.1a17.2 17.2 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.3 12.3 0 0 0 10.8 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17.1 17.1 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7ZM8.7 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
       Discord
     </a>
+    <a class="pill primary" href="https://github.com/TheDevAndrew/incantum-launcher/releases/download/dados/Incantum-Launcher-Windows.zip">Baixar</a>
   </div>
 </header>
 
 <main>
 <div class="hero">
   <img class="art" src="hero-castelo.jpg" width="1920" height="1081" alt="Incantum: um castelo sobre a colina sob uma lua rosa, com o nome do servidor em letras de metal">
-  <div class="wrap">
+  <div class="wrap hero-inner">
     <h1 class="sr">Incantum RP, servidor de roleplay de Hogwarts Legacy</h1>
-    <p class="headline">Instale uma vez. O resto se atualiza sozinho.</p>
-    <p class="lead">O Incantum Launcher mantém o ArcaneMP e os arquivos do servidor sempre na versão certa. Quando a staff publica uma novidade, ele baixa só o que mudou.</p>
-    <div class="actions">
+    <div class="copy">
+      <p class="headline">Instale uma vez. O resto se atualiza sozinho.</p>
+      <p class="lead">O Incantum Launcher mantém o ArcaneMP e os arquivos do servidor sempre na versão certa. Quando a staff publica uma novidade, ele baixa só o que mudou.</p>
+    </div>
+    <div class="buy">
       <a class="cta" id="download" href="https://github.com/TheDevAndrew/incantum-launcher/releases/download/dados/Incantum-Launcher-Windows.zip">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13m0 0-5-5m5 5 5-5M4 20h16"/></svg>
         Baixar o launcher
       </a>
-      <a class="ghost" href="#instalar">Ver como instalar</a>
+      <a class="ghost" href="#instalar">Como instalar</a>
     </div>
     <ul class="chips" aria-label="Requisitos rápidos">
-      <li><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.500 10.500 4.500v6.500H3zM11.500 4.400 21 3v8h-9.500zM3 12.500h7.500V19L3 18zM11.500 12.500H21V21l-9.500-1.400z"/></svg><span><b>Windows 10 e 11</b></span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18v13H3zM3 7l2-3h14l2 3M10 12h4"/></svg><span><b>Cerca de 390 MB</b> para baixar</span></li>
-      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 10v5M5 12.500h4M16 11h.01M18 14h.01"/></svg><span>Precisa do <b>Hogwarts Legacy</b> (Steam ou Epic)</span></li>
+      <li><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.5v6.5H3zM11.5 4.4 21 3v8h-9.5zM3 12.5h7.5V19L3 18zM11.5 12.5H21V21l-9.5-1.4z"/></svg><span><b>Windows 10 e 11</b>, cerca de 390 MB</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 10v5M5 12.5h4M16 11h.01M18 14h.01"/></svg><span>Precisa do <b>Hogwarts Legacy</b> (Steam ou Epic)</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.400 8 8 9 4.600-1 8-4 8-9V6zM9 12l2 2 4-4"/></svg><span><b>Allowlist aprovada</b> e cargo <b>Bruxo</b> no Discord</span></li>
     </ul>
   </div>
 </div>
@@ -210,23 +233,38 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px}
       <li>
         <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg></div>
         <h3>Extraia o ZIP</h3>
-        <p>Clique com o botão direito no arquivo e escolha <b>Extrair tudo</b>. Não abra de dentro do ZIP.</p>
+        <p>Botão direito no arquivo e <b>Extrair tudo</b>. Não abra de dentro do ZIP.</p>
       </li>
       <li>
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 16 8M14 4v3M12.500 5.500h3M19 10v2M18 11h2M5 5v2M4 6h2"/></svg></div>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 16 8M14 4v3M12.5 5.5h3M19 10v2M18 11h2M5 5v2M4 6h2"/></svg></div>
         <h3>Abra o launcher</h3>
-        <p>Dentro da pasta extraída, execute <code>Incantum Launcher.exe</code>. Se o Windows avisar, veja as dúvidas mais abaixo.</p>
+        <p>Execute <code>Incantum Launcher.exe</code> da pasta extraída. Se o Windows avisar, veja as dúvidas abaixo.</p>
       </li>
       <li>
-        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.600 5.600 6 .7-4.500 4.100 1.200 6L12 16.400 6.700 19.400l1.200-6L3.400 9.300l6-.7z"/></svg></div>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.400 9.300l6-.7z"/></svg></div>
         <h3>Entre com o Discord</h3>
-        <p>Quando a staff aprovar a sua conta, o botão <b>Jogar</b> libera e o launcher conecta no servidor.</p>
+        <p>Com a allowlist aprovada e o cargo Bruxo, o botão <b>Jogar</b> libera e o launcher conecta.</p>
       </li>
     </ol>
-    <div class="note">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v5M12 18h.01"/></svg>
-      <p><b>Na primeira vez</b> o jogo pode levar alguns minutos para abrir. Não feche: é normal e só acontece uma vez.</p>
+
+    <div class="access" id="acesso">
+      <h3>Para entrar no servidor</h3>
+      <ul>
+        <li>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.400 8 8 9 4.600-1 8-4 8-9V6zM9 12l2 2 4-4"/></svg></div>
+          <div><b>Allowlist aprovada</b><p>A entrada é pela allowlist feita no Discord. Faça a inscrição e aguarde a staff aprovar.</p></div>
+        </li>
+        <li>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div>
+          <div><b>Cargo <mark>Bruxo</mark></b><p>Depois de aprovado, você precisa estar com o cargo Bruxo no Discord. É ele que libera o botão Jogar.</p></div>
+        </li>
+        <li>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 8h6M9 12h6"/></svg></div>
+          <div><b>Leia as regras</b><p>Leia as regras no Discord antes de jogar. Assim você evita punições futuras.</p></div>
+        </li>
+      </ul>
     </div>
+    <p class="tip">Na primeira vez o jogo pode levar alguns minutos para abrir. Não feche. Reserve cerca de 1 GB livre, além do jogo.</p>
   </div>
 </section>
 
@@ -234,9 +272,9 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px}
   <div class="wrap">
     <div>
       <h2 id="auto-t">Ele se atualiza sozinho</h2>
-      <p class="sub" style="margin-bottom:0">Toda vez que você abre o launcher, ele confere se há novidades e baixa apenas o que mudou. Você não precisa baixar o pacote inteiro de novo.</p>
+      <p class="sub" style="margin-bottom:0">Toda vez que você abre o launcher, ele confere se há novidades e baixa só o que mudou. Sem baixar o pacote inteiro de novo.</p>
       <ul>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span><b>ArcaneMP:</b> a atualização é aceita por você e acompanhada até terminar, antes de entrar no servidor.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span><b>ArcaneMP:</b> a atualização é aceita e acompanhada até terminar, antes de entrar no servidor.</span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span><b>Arquivos do servidor:</b> cada arquivo novo é conferido por hash antes de ser usado.</span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span><b>O próprio launcher:</b> versões novas chegam sem você baixar nada.</span></li>
       </ul>
@@ -250,12 +288,12 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px}
         <path class="link" pathLength="1" d="M200 200 L345 255"/>
         <path class="link" pathLength="1" d="M200 200 L150 345"/>
         <path class="link" pathLength="1" d="M70 110 L40 230"/>
-        <circle class="star" cx="70" cy="110" r="3.200"/>
-        <circle class="star" cx="330" cy="90" r="2.600"/>
-        <circle class="star" cx="345" cy="255" r="3.400"/>
-        <circle class="star" cx="150" cy="345" r="2.400"/>
+        <circle class="star" cx="70" cy="110" r="3.2"/>
+        <circle class="star" cx="330" cy="90" r="2.6"/>
+        <circle class="star" cx="345" cy="255" r="3.4"/>
+        <circle class="star" cx="150" cy="345" r="2.4"/>
         <circle class="star" cx="40" cy="230" r="2"/>
-        <circle class="star" cx="285" cy="360" r="1.800"/>
+        <circle class="star" cx="285" cy="360" r="1.8"/>
       </svg>
       <div class="win" id="win" data-done="false">
         <img src="sigil.png" alt="">
@@ -270,36 +308,27 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px}
 
 <section id="servidor">
   <div class="wrap">
-    <h2>O que te espera</h2>
-    <p class="sub">Um servidor de roleplay em português, com sistemas feitos sob medida para viver a sua história no mundo bruxo.</p>
+    <h2>O que só o Incantum tem</h2>
+    <p class="sub">Sistemas criados para o servidor, não mods prontos.</p>
     <div class="grid">
-      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11.500V16c0 1.500 3 3 6 3s6-1.500 6-3v-4.500"/></svg></div><h3>Escola de Hogwarts</h3><p>Aulas com professores, pontos para a sua casa, exames e um calendário letivo para acompanhar.</p></article>
-      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 16 8M14 4v3M12.500 5.500h3M19 10v2M18 11h2M5 5v2M4 6h2"/></svg></div><h3>Magia e talentos</h3><p>Feitiços para aprender, duelos e uma árvore de talentos que muda o seu jeito de lutar.</p></article>
-      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="7" r="3"/><path d="m3 21 9-9M6 18l-2-2"/></svg></div><h3>Quadribol</h3><p>Partidas com vassouras, times e a emoção do jogo no campo.</p></article>
-      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg></div><h3>Lojas e Olivaras</h3><p>Empório, ateliê de roupas, loja de vassouras e a cerimônia da sua varinha na Olivaras.</p></article>
-      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6.500" r="2.700"/><path d="M9.500 21h5l-1-8h-3zM8 21h8"/></svg></div><h3>Xadrez bruxo</h3><p>Partidas de xadrez bruxo contra outros jogadores.</p></article>
-      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div><h3>Seu personagem</h3><p>Criação com o Chapéu Seletor, mala de roupas e aparência para contar quem você é.</p></article>
+      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21 11 13M21 3l-8 8M14 4l6 6M8 20l-4-4M12 12l.01 0"/></svg></div><h3>Duelo de Poder</h3><p>Quando dois feitiços se encontram, vira um confronto de varinhas decidido por reflexo e teclas.</p></article>
+      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M12 7.200v4M12 11.200 6 16M12 11.200 18 16"/></svg></div><h3>Árvore de 55 talentos</h3><p>Escolhas com efeito real: mana, recarga, escudo, passivas e feitiços que mudam o seu jeito de lutar.</p></article>
+      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11.500V16c0 1.500 3 3 6 3s6-1.500 6-3v-4.500"/></svg></div><h3>Escola viva</h3><p>Pontos de casa, exames, calendário letivo e professores com matérias e feitiços próprios.</p></article>
+      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="7" r="3"/><path d="m3 21 9-9M6 18l-2-2"/></svg></div><h3>Quadribol com transmissão</h3><p>Formações de time, auras no campo e uma vista de TV para acompanhar as partidas.</p></article>
+      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg></div><h3>Ateliê com mais de 450 peças</h3><p>Roupas de verdade do jogo, provador, mala e preços por raridade nas lojas do servidor.</p></article>
+      <article class="feat"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-7.900 5.500 5.500 0 0 1 10.600-1A4.500 4.500 0 0 1 17 18zM9 21h6"/></svg></div><h3>Aparatus em forma de fumaça</h3><p>Aperte F7 para assumir a forma Aparatus. Enquanto estiver nela, nada de feitiços.</p></article>
     </div>
   </div>
 </section>
 
-<section class="reqs" id="requisitos">
-  <div class="wrap">
-    <h2>O que você precisa</h2>
-    <p class="sub">Confira antes de baixar.</p>
-    <div class="req">
-      <div><b>Hogwarts Legacy original</b><span>Comprado na Steam ou na Epic, instalado e atualizado.</span></div>
-      <div><b>Windows 10 ou 11</b><span>O launcher é só para PC.</span></div>
-      <div><b>Cerca de 1 GB livre</b><span>Além do jogo: o launcher e o ArcaneMP ocupam esse espaço.</span></div>
-      <div><b>Conta no Discord</b><span>É por lá que a staff aprova o seu acesso. <a href="https://discord.gg/7wycnCGxhq">Entrar no Discord</a>.</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="duvidas">
+<section class="faq" id="duvidas">
   <div class="wrap">
     <h2>Não consegue entrar?</h2>
     <p class="sub">Os problemas mais comuns e como resolver. Se nada der certo, chame a staff no <a href="https://discord.gg/7wycnCGxhq">Discord</a> com um print da tela.</p>
+    <details>
+      <summary>O botão Jogar não libera</summary>
+      <p>Confirme que a sua allowlist foi aprovada no Discord, que você está com o cargo Bruxo e que entrou no launcher com essa mesma conta. Depois da aprovação, pode levar alguns segundos para o botão liberar. Se aparecer que a sessão expirou, conecte o Discord de novo: a sessão dura 8 horas.</p>
+    </details>
     <details>
       <summary>Apareceu “O Windows protegeu o computador”</summary>
       <p>Clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>. Isso só aparece na primeira vez, porque o launcher ainda não tem assinatura digital paga.</p>
@@ -307,10 +336,6 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px}
     <details>
       <summary>O antivírus apagou ou bloqueou arquivos</summary>
       <p>O ArcaneMP precisa entrar no processo do jogo para funcionar, e alguns antivírus estranham isso. Restaure os arquivos no histórico de proteção e adicione a pasta do Incantum Launcher às exclusões. No Windows Defender: Segurança do Windows, Proteção contra vírus e ameaças, Gerenciar configurações, Exclusões.</p>
-    </details>
-    <details>
-      <summary>O botão Jogar não libera</summary>
-      <p>Confirme que você entrou com o Discord certo e que a staff já aprovou a sua conta. Depois da aprovação, pode levar alguns segundos para o botão liberar. Se aparecer que a sessão expirou, conecte o Discord de novo: a sessão dura 8 horas.</p>
     </details>
     <details>
       <summary>O launcher diz que o ArcaneMP já está aberto</summary>
@@ -342,7 +367,6 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px}
 
 <script>
 (function () {
-  // cabeçalho ganha fundo ao rolar
   var top = document.getElementById('top');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var upBtn = document.getElementById('to-top');
@@ -353,14 +377,28 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px}
     upBtn.tabIndex = show ? 0 : -1;
   }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  // rola a janela de verdade; o link antigo apontava para o cabeçalho fixo e não saía do lugar
   upBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+
+  // Status do servidor. Uma rotina do GitHub testa a porta de jogo por UDP, como o launcher faz,
+  // e publica o resultado em status.json. Sem dado recente (mais de 30 min), o selo não aparece.
+  var STATUS_URL = 'https://raw.githubusercontent.com/TheDevAndrew/incantum-launcher/status/status.json';
+  var chip = document.getElementById('status');
+  function loadStatus() {
+    fetch(STATUS_URL, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      var age = d && d.checkedAt ? Date.now() - Date.parse(d.checkedAt) : NaN;
+      var labels = { online: 'Servidor ligado', opening: 'Servidor abrindo', offline: 'Servidor desligado' };
+      if (!d || isNaN(age) || age > 30 * 60 * 1000 || !labels[d.state]) { chip.removeAttribute('data-state'); return; }
+      chip.dataset.state = d.state;
+      chip.textContent = labels[d.state];
+      chip.title = 'Verificado há ' + Math.max(1, Math.round(age / 60000)) + ' min';
+    }).catch(function () { chip.removeAttribute('data-state'); });
+  }
+  loadStatus(); setInterval(loadStatus, 5 * 60 * 1000);
+
   var sky = document.getElementById('sky');
-  // o mapa de estrelas se desenha uma vez, quando a seção aparece
   if (reduce || !('IntersectionObserver' in window)) sky.classList.add('in');
   else new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { sky.classList.add('in'); o.disconnect(); } }, { threshold: .35 }).observe(sky);
 
-  // a janela repete o ciclo real do launcher: procurar, baixar, concluir
   var win = document.getElementById('win'), t = document.getElementById('w-title'), m = document.getElementById('w-msg'),
       f = document.getElementById('w-fill'), d = document.getElementById('w-detail');
   function set(o) { t.textContent = o.t; m.textContent = o.m; f.style.width = o.p + '%'; d.textContent = o.d || ''; win.dataset.done = String(!!o.done); }
