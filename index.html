@@ -227,12 +227,10 @@ code{font:600 .9em var(--sans);padding:2px 7px;border:1px solid var(--line);bord
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
 .win{position:absolute;left:50%;top:50%;width:min(86%,300px);padding:22px 20px 18px;text-align:center;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,#2a1838,#170f21);box-shadow:0 30px 60px -20px #000c,0 0 0 1px #ffffff08 inset;overflow:hidden;transform-style:preserve-3d;will-change:transform;transition:border-color .3s,box-shadow .3s,transform .5s cubic-bezier(.2,.8,.2,1);transform:translate(-50%,-50%) perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
-/* glow so na BORDA, seguindo o mouse (tecnica do metropole.gg: nada ilumina por dentro do cartao, so o contorno) */
-.win:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .4s;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),var(--rose-hi),transparent 70%)}
 @media(hover:hover) and (pointer:fine){
   .win.tilt{transition:border-color .3s,box-shadow .3s}   /* enquanto o mouse se move, sem transition no transform: acompanha na hora, sem atraso */
-  .win:hover{border-color:rgba(255,143,183,.45)}
-  .win:hover:after{opacity:1}
+  /* mesmo glow fixo dos outros cards do site (.steps li:hover,.access:hover), nao um brilho que percorre a borda */
+  .win:hover{border-color:rgba(255,143,183,.5);box-shadow:0 30px 60px -20px #000c,0 0 0 1px #ffffff08 inset,0 0 24px rgba(255,143,183,.3)}
 }
 .win img{width:46px;height:46px;display:block;margin:0 auto 10px}
 .win b{display:block;font:700 16px/1.2 var(--sans);margin-bottom:3px;min-height:20px}
@@ -489,7 +487,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
       t.parentNode.replaceChild(frag, t);
     });
   });
-  // cartao de atualizacao: inclina em 3D e a borda acende seguindo o mouse (tecnica do metropole.gg). So com mouse de verdade.
+  // cartao de atualizacao: inclina em 3D seguindo o mouse (o glow no hover e o mesmo CSS fixo dos outros cards). So com mouse de verdade.
   (function () {
     var win = document.querySelector('.win');
     if (!win || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -498,8 +496,6 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
     win.addEventListener('mousemove', function (e) {
       var b = win.getBoundingClientRect();
       var px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;   // 0..1 dentro do cartao
-      win.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
-      win.style.setProperty('--my', (py * 100).toFixed(1) + '%');
       win.style.setProperty('--rx', (( .5 - py) * TILT_MAX * 2).toFixed(2) + 'deg');   // mouse em cima inclina pra tras, embaixo pra frente
       win.style.setProperty('--ry', ((px - .5) * TILT_MAX * 2).toFixed(2) + 'deg');    // mouse na direita inclina pra direita
     });
