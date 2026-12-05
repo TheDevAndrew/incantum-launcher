@@ -227,12 +227,11 @@ code{font:600 .9em var(--sans);padding:2px 7px;border:1px solid var(--line);bord
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
 .win{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(86%,300px);padding:22px 20px 18px;text-align:center;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,#2a1838,#170f21);box-shadow:0 30px 60px -20px #000c,0 0 0 1px #ffffff08 inset;overflow:hidden;transition:border-color .3s,box-shadow .3s,transform .3s}
-/* glow que segue o mouse (tecnica do metropole.gg): um brilho radial posicionado pelas variaveis --mx/--my, que o JS atualiza a cada movimento do mouse sobre o cartao */
-.win:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,143,183,.22),transparent 70%)}
-.win:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .4s;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),var(--rose-hi),transparent 70%)}
+/* glow so na BORDA, seguindo o mouse (tecnica do metropole.gg: nada ilumina por dentro do cartao, so o contorno) */
+.win:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .4s;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),var(--rose-hi),transparent 70%)}
 @media(hover:hover) and (pointer:fine){
-  .win:hover{border-color:rgba(255,143,183,.45);box-shadow:0 30px 60px -20px #000c,0 0 0 1px #ffffff08 inset,0 0 32px -6px rgba(255,143,183,.35);transform:translateY(-2px)}
-  .win:hover:before,.win:hover:after{opacity:1}
+  .win:hover{border-color:rgba(255,143,183,.45);transform:translateY(-2px)}
+  .win:hover:after{opacity:1}
 }
 .win img{width:46px;height:46px;display:block;margin:0 auto 10px}
 .win b{display:block;font:700 16px/1.2 var(--sans);margin-bottom:3px;min-height:20px}
