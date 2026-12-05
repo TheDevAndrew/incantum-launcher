@@ -1,9 +1,9 @@
 # Copie para .github/workflows/status.yml no repositorio do site (exige a permissao "workflow" do gh).
-# A cada 10 minutos testa o servidor e publica o resultado na branch "status" (um unico commit, sem historico).
+# A cada 5 minutos testa o servidor e publica o resultado na branch "status" (um unico commit, sem historico).
 name: status
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '1-56/5 * * * *'
   workflow_dispatch:
     inputs:
       estado:
