@@ -17,8 +17,8 @@
 :root{
   color-scheme:dark;
   --night:#0d0a12; --plum2:#1a1024; --rose:#ff8fb7; --rose-hi:#ffb8d1; --silver:#eee6f1; --wine:#8e2a5c; --mist:#b9aabd; --line:#3a2a45; --card:#150e1d;
-  /* as mesmas cores do indicador do launcher: verde, amarelo e vermelho */
-  --ok:#80dfb1; --warn:#f2c27a; --bad:#ff92a6;
+  /* as cores de estado do servidor (inventario, cargos, admin): verde, amarelo e vermelho */
+  --ok:#22c55e; --warn:#eab308; --bad:#ef4444;
   --sans:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
   /* estrela de quatro pontas, igual aos brilhos da logo */
   --spark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1C12.6 7.5 16.5 11.4 23 12 16.5 12.6 12.6 16.5 12 23 11.4 16.5 7.5 12.6 1 12 7.5 11.4 11.4 7.5 12 1Z'/%3E%3C/svg%3E");
@@ -48,13 +48,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 .pill.primary:hover{background:var(--rose-hi);border-color:var(--rose-hi)}
 .status{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;border:1px solid #ffffff30;background:#0d0a1288;font:600 13.5px/1 var(--sans);color:var(--silver);white-space:nowrap}
 .status:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--warn)}
-.status[data-state=online]:before{background:var(--ok);box-shadow:0 0 0 4px #80dfb12e}
-.status[data-state=opening]:before{background:var(--warn);box-shadow:0 0 0 4px #f2c27a2e;animation:blink 1.4s ease-in-out infinite}
-.status[data-state=offline]:before{background:var(--bad);box-shadow:0 0 0 4px #ff92a62e}
-.status[data-state=loading]:before,.status[data-state=unknown]:before{background:var(--warn);box-shadow:0 0 0 4px #f2c27a2e;animation:blink 1.4s ease-in-out infinite}
+.status[data-state=online]:before{background:var(--ok);box-shadow:0 0 0 4px #22c55e40}
+.status[data-state=opening]:before{background:var(--warn);box-shadow:0 0 0 4px #eab30840;animation:blink 1.4s ease-in-out infinite}
+.status[data-state=offline]:before{background:var(--bad);box-shadow:0 0 0 4px #ef444440}
+.status[data-state=loading]:before,.status[data-state=unknown]:before{background:var(--warn);box-shadow:0 0 0 4px #eab30840;animation:blink 1.4s ease-in-out infinite}
 .hero .status{padding:7px 12px;font-size:13px;background:#0d0a12b3;backdrop-filter:blur(6px)}
 .buy-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-@keyframes blink{0%,100%{box-shadow:0 0 0 3px #f2c27a33}50%{box-shadow:0 0 0 8px #f2c27a00}}
+@keyframes blink{0%,100%{box-shadow:0 0 0 3px #eab30840}50%{box-shadow:0 0 0 8px #eab30800}}
 @media(max-width:700px){.pill.discord,.top .status{display:none!important}}
 
 /* topo da página: cabe na primeira tela, com o botão de download à vista */
