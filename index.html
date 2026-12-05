@@ -435,17 +435,18 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   function show(state, text, title) { chips.forEach(function (c) { c.dataset.state = state; c.textContent = text; c.title = title; }); }
   function hide() { chips.forEach(function (c) { c.removeAttribute('data-state'); c.textContent = ''; }); }
   function loadStatus() {
-    // o parametro muda a cada 30 s: fura o cache do GitHub (5 min) e, ao mesmo tempo, divide o mesmo pedido entre todos os visitantes
-    fetch(STATUS_URL + '?t=' + Math.floor(Date.now() / 30000), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    // o parametro muda a cada 10 s: fura o cache do GitHub (5 min) e divide o mesmo pedido entre os visitantes
+    fetch(STATUS_URL + '?t=' + Math.floor(Date.now() / 10000), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       var age = d && d.checkedAt ? Date.now() - Date.parse(d.checkedAt) : NaN;
-      // a rotina roda a cada 10 min: se o dado passou de 45 min ela falhou, e e melhor nao mostrar nada do que mostrar um estado velho
-      if (!d || isNaN(age) || !labels[d.state] || age > 45 * 60 * 1000) { hide(); return; }
+      // o servidor avisa a cada 60 s e a cada mudanca: 4 min sem aviso (PC desligado, servidor fechado de mau jeito) conta como desligado
+      if (!d || isNaN(age) || !labels[d.state]) { hide(); return; }
+      if (age > 4 * 60 * 1000) { show('offline', labels.offline, 'Sem aviso do servidor há ' + ago(age)); return; }
       show(d.state, labels[d.state], 'Verificado há ' + ago(age));   // a idade fica so na dica (ao passar o mouse), nao no texto
     }).catch(hide);
   }
   // atualiza sozinho, sem F5: a cada 30 s com a aba visivel, e na hora em que a pessoa volta para a aba
   loadStatus();
-  setInterval(function () { if (!document.hidden) loadStatus(); }, 30 * 1000);
+  setInterval(function () { if (!document.hidden) loadStatus(); }, 10 * 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) loadStatus(); });
   window.addEventListener('focus', loadStatus);
 
