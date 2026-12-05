@@ -429,18 +429,22 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   // Status do servidor. Uma rotina do GitHub testa a porta de jogo por UDP, como o launcher faz,
   // e publica o resultado em status.json. Se o dado for antigo, o selo mostra a idade; sem dado, ele nao aparece. Sao so tres estados.
   var STATUS_URL = 'https://raw.githubusercontent.com/TheDevAndrew/incantum-launcher/status/status.json';
+  var CDN_URL = 'https://cdn.jsdelivr.net/gh/TheDevAndrew/incantum-launcher@status/status.json';
   var chips = document.querySelectorAll('.status');
   var labels = { online: 'Servidor online', opening: 'Servidor iniciando', offline: 'Servidor desligado' };
   function ago(ms) { var m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; }
   function show(state, text, title) { chips.forEach(function (c) { c.dataset.state = state; c.textContent = text; c.title = title; }); }
   function hide() { chips.forEach(function (c) { c.removeAttribute('data-state'); c.textContent = ''; }); }
   function loadStatus() {
-    // o parametro muda a cada 10 s: fura o cache do GitHub (5 min) e divide o mesmo pedido entre os visitantes
-    fetch(STATUS_URL + '?t=' + Math.floor(Date.now() / 10000), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      var age = d && d.checkedAt ? Date.now() - Date.parse(d.checkedAt) : NaN;
-      // o servidor avisa a cada 60 s e a cada mudanca: 4 min sem aviso (PC desligado, servidor fechado de mau jeito) conta como desligado
-      if (!d || isNaN(age) || !labels[d.state]) { hide(); return; }
-      if (age > 4 * 60 * 1000) { show('offline', labels.offline, 'Sem aviso do servidor há ' + ago(age)); return; }
+    // O raw.githubusercontent.com guarda o arquivo 5 min e ignora ?parametro. O servidor limpa o cache do jsDelivr a cada aviso, entao ele e a fonte rapida;
+    // o endereco do GitHub fica de reserva e vale o dado mais novo dos dois.
+    function get(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+    Promise.all([get(CDN_URL + '?t=' + Math.floor(Date.now() / 10000)), get(STATUS_URL)]).then(function (res) {
+      var d = null, age = NaN;
+      res.forEach(function (x) { var a = x && x.checkedAt ? Date.now() - Date.parse(x.checkedAt) : NaN; if (!isNaN(a) && (isNaN(age) || a < age)) { d = x; age = a; } });
+      // o servidor avisa a cada 60 s e a cada mudanca: 6 min sem aviso (PC desligado, servidor fechado de mau jeito) conta como desligado
+      if (!d || !labels[d.state]) { hide(); return; }
+      if (age > 6 * 60 * 1000) { show('offline', labels.offline, 'Sem aviso do servidor há ' + ago(age)); return; }
       show(d.state, labels[d.state], 'Verificado há ' + ago(age));   // a idade fica so na dica (ao passar o mouse), nao no texto
     }).catch(hide);
   }
