@@ -188,7 +188,9 @@ h3{margin:0 0 4px;font:700 17px/1.25 var(--sans)}
 /* passos */
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:step}
 @media(min-width:820px){.steps{grid-template-columns:repeat(3,1fr)}}
-.steps li{position:relative;padding:18px 20px 20px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(70% 60% at 85% 0,rgba(255,143,183,.10),transparent 65%),linear-gradient(170deg,#1f1329,var(--card));transition:border-color .3s,box-shadow .3s}
+.steps li{position:relative;padding:18px 20px 20px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(70% 60% at 85% 0,rgba(255,143,183,.10),transparent 65%),linear-gradient(170deg,#1f1329,var(--card));transform-style:preserve-3d;will-change:transform;transition:border-color .3s,box-shadow .3s,transform .5s cubic-bezier(.2,.8,.2,1);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+/* cada card se inclina sozinho (tilt 3D), como o cartao de atualizacao; o conjunto "Para entrar no servidor" (.access) NAO inclina */
+@media(hover:hover) and (pointer:fine){.steps li.tilt{transition:border-color .3s,box-shadow .3s}}
 .steps li:before{counter-increment:step;content:counter(step);position:absolute;right:16px;top:8px;font:800 40px/1 var(--sans);color:#ffffff10}
 .steps p{margin:0;color:#cdbfd0;font-size:15px}
 .ico{width:40px;height:40px;margin-bottom:10px;display:grid;place-items:center;border:1px solid #5b3a66;border-radius:10px;background:#2a1838;color:var(--rose)}
@@ -487,23 +489,24 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
       t.parentNode.replaceChild(frag, t);
     });
   });
-  // cartao de atualizacao: inclina em 3D seguindo o mouse (o glow no hover e o mesmo CSS fixo dos outros cards). So com mouse de verdade.
-  (function () {
-    var win = document.querySelector('.win');
-    if (!win || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    var TILT_MAX = 10;   // graus
-    win.addEventListener('mouseenter', function () { win.classList.add('tilt'); });
-    win.addEventListener('mousemove', function (e) {
-      var b = win.getBoundingClientRect();
-      var px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;   // 0..1 dentro do cartao
-      win.style.setProperty('--rx', (( .5 - py) * TILT_MAX * 2).toFixed(2) + 'deg');   // mouse em cima inclina pra tras, embaixo pra frente
-      win.style.setProperty('--ry', ((px - .5) * TILT_MAX * 2).toFixed(2) + 'deg');    // mouse na direita inclina pra direita
+  // tilt 3D (cartao de atualizacao e os 3 cards de "Como instalar"; o conjunto .access NAO inclina). So com mouse de verdade.
+  function tiltar(el, max) {
+    if (max === void 0) max = 10;
+    el.addEventListener('mouseenter', function () { el.classList.add('tilt'); });
+    el.addEventListener('mousemove', function (e) {
+      var b = el.getBoundingClientRect();
+      var px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;   // 0..1 dentro do card
+      el.style.setProperty('--rx', (( .5 - py) * max * 2).toFixed(2) + 'deg');   // mouse em cima inclina pra tras, embaixo pra frente
+      el.style.setProperty('--ry', ((px - .5) * max * 2).toFixed(2) + 'deg');    // mouse na direita inclina pra direita
     });
-    win.addEventListener('mouseleave', function () {
-      win.classList.remove('tilt');
-      win.style.setProperty('--rx', '0deg'); win.style.setProperty('--ry', '0deg');   // com transition (fora da classe .tilt), volta suave ao centro
+    el.addEventListener('mouseleave', function () {
+      el.classList.remove('tilt');
+      el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg');   // com transition (fora da classe .tilt), volta suave ao centro
     });
-  })();
+  }
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.win, .steps li').forEach(function (el) { tiltar(el, el.classList.contains('win') ? 10 : 6); });
+  }
 
   document.querySelectorAll('details').forEach(function (d) {
     var sum = d.querySelector('summary'), run = null;
