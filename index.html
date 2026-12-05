@@ -429,22 +429,32 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   // Status do servidor. Uma rotina do GitHub testa a porta de jogo por UDP, como o launcher faz,
   // e publica o resultado em status.json. Se o dado for antigo, o selo mostra a idade; sem dado, ele nao aparece. Sao so tres estados.
   var STATUS_URL = 'https://raw.githubusercontent.com/TheDevAndrew/incantum-launcher/status/status.json';
-  var CDN_URL = 'https://cdn.jsdelivr.net/gh/TheDevAndrew/incantum-launcher@status/status.json';
+  var REF_URL = 'https://api.github.com/repos/TheDevAndrew/incantum-launcher/git/ref/heads/status';
+  var RAW_BASE = 'https://raw.githubusercontent.com/TheDevAndrew/incantum-launcher/';
+  var sha = null, shaAt = 0;
   var chips = document.querySelectorAll('.status');
   var labels = { online: 'Servidor online', opening: 'Servidor iniciando', offline: 'Servidor desligado' };
   function ago(ms) { var m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; }
   function show(state, text, title) { chips.forEach(function (c) { c.dataset.state = state; c.textContent = text; c.title = title; }); }
   function hide() { chips.forEach(function (c) { c.removeAttribute('data-state'); c.textContent = ''; }); }
   function loadStatus() {
-    // O raw.githubusercontent.com guarda o arquivo 5 min e ignora ?parametro. O servidor limpa o cache do jsDelivr a cada aviso, entao ele e a fonte rapida;
-    // o endereco do GitHub fica de reserva e vale o dado mais novo dos dois.
+    // O raw.githubusercontent.com guarda o arquivo da branch por 5 min e ignora ?parametro; o jsDelivr limita a limpeza de cache. Saida: a cada 75 s
+    // perguntamos a API do GitHub qual e o commit atual da branch (60 consultas/h por IP: 48/h) e lemos o arquivo POR ESSE COMMIT, que nunca tem cache velho.
+    // O endereco da branch fica de reserva (API sem cota, rede dividida) e vale o dado mais novo dos dois.
     function get(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
-    Promise.all([get(CDN_URL + '?t=' + Math.floor(Date.now() / 10000)), get(STATUS_URL)]).then(function (res) {
+    function refreshSha() {
+      if (Date.now() - shaAt < 75000) return Promise.resolve();
+      shaAt = Date.now();
+      return get(REF_URL).then(function (j) { if (j && j.object && /^[0-9a-f]{40}$/.test(j.object.sha)) sha = j.object.sha; });
+    }
+    refreshSha().then(function () {
+      return Promise.all([sha ? get(RAW_BASE + sha + '/status.json') : null, get(STATUS_URL)]);
+    }).then(function (res) {
       var d = null, age = NaN;
       res.forEach(function (x) { var a = x && x.checkedAt ? Date.now() - Date.parse(x.checkedAt) : NaN; if (!isNaN(a) && (isNaN(age) || a < age)) { d = x; age = a; } });
-      // o servidor avisa a cada 60 s e a cada mudanca: 6 min sem aviso (PC desligado, servidor fechado de mau jeito) conta como desligado
+      // o servidor avisa a cada 60 s e a cada mudanca; pelo caminho de reserva o dado chega com ate 5 min de atraso: 8 min sem aviso (PC desligado) conta como desligado
       if (!d || !labels[d.state]) { hide(); return; }
-      if (age > 6 * 60 * 1000) { show('offline', labels.offline, 'Sem aviso do servidor há ' + ago(age)); return; }
+      if (age > 8 * 60 * 1000) { show('offline', labels.offline, 'Sem aviso do servidor há ' + ago(age)); return; }
       show(d.state, labels[d.state], 'Verificado há ' + ago(age));   // a idade fica so na dica (ao passar o mouse), nao no texto
     }).catch(hide);
   }
