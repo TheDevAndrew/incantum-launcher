@@ -4,72 +4,228 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Incantum RP · Baixar o launcher</title>
-<meta name="description" content="Baixe o Incantum Launcher e entre no servidor de roleplay de Hogwarts Legacy.">
+<meta name="description" content="Baixe o Incantum Launcher e entre no servidor de roleplay de Hogwarts Legacy. Instale uma vez, o resto se atualiza sozinho.">
+<meta name="theme-color" content="#0d0a12">
+<link rel="icon" type="image/png" href="sigil.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;font-family:"Segoe UI",system-ui,Arial,sans-serif;--bg:#0c0a10;--panel:#17121b;--line:#40303d;--text:#f4eaf1;--muted:#bcb1bd;--pink:#ff92b9;--pink2:#ffbad2}
+:root{
+  color-scheme:dark;
+  --night:#0d0a12; --plum:#241532; --plum2:#1a1024; --rose:#ff8fb7; --rose-hi:#ffb8d1; --silver:#eee6f1; --wine:#8e2a5c; --mist:#b9aabd; --line:#3a2a45;
+  --sans:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+  --serif:var(--sans);
+}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 50% 120%,#783c5d 0,transparent 45%),radial-gradient(ellipse at 25% 20%,#33203c,transparent 55%),var(--bg)}
-main{max-width:760px;margin:0 auto;padding:clamp(28px,6vw,72px) 16px 64px}
-.kicker{margin:0 0 8px;text-transform:uppercase;letter-spacing:.19em;font-size:11px;font-weight:650;color:#efd4df}
-h1{margin:0 0 12px;font-size:clamp(30px,6vw,46px);letter-spacing:-.04em;line-height:1.05}
-.lead{color:#d3c4d1;line-height:1.6;margin:0 0 28px;max-width:56ch}
-.cta{display:inline-flex;align-items:center;gap:12px;padding:15px 26px;color:#270717;background:var(--pink);border:1px solid #ffb7cf;border-radius:6px;font-weight:700;font-size:16px;text-decoration:none;transition:background .16s}
-.cta:hover{background:var(--pink2)}
-.cta:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:4px}
-.meta{margin:12px 0 0;color:var(--muted);font-size:13px}
-section{margin-top:40px;padding:22px 22px 8px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
-h2{margin:0 0 14px;font-size:18px;letter-spacing:-.02em}
-ol{margin:0;padding-left:20px;line-height:1.7;color:#e6d9e3}
-li{margin-bottom:10px}
-details{margin:0 0 14px;border-top:1px solid var(--line);padding-top:12px}
-summary{cursor:pointer;font-weight:600}
-details p{color:#d3c4d1;line-height:1.6;margin:10px 0 4px}
-kbd{padding:1px 6px;border:1px solid var(--line);border-radius:4px;background:#0c0a10;font:inherit;font-size:.92em}
-a{color:#f5a8c5}
-footer{margin-top:36px;color:var(--muted);font-size:13px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--silver);font:400 17px/1.6 var(--sans);background:var(--night);overflow-x:hidden}
+a{color:var(--rose-hi)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:4px}
+.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+
+/* topo */
+header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--silver);font:700 19px/1 var(--serif);letter-spacing:-.01em}
+.brand img{width:34px;height:34px}
+.top-link{font-size:15px;font-weight:600;color:var(--mist);text-decoration:none;padding:8px 2px}
+.top-link:hover{color:var(--silver)}
+
+/* hero */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:
+  radial-gradient(ellipse 70% 80% at 80% 45%,#3a1f4a 0,transparent 62%),
+  radial-gradient(ellipse 60% 50% at 10% 110%,#5a2145 0,transparent 60%),
+  var(--night)}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:160px;z-index:-1;background:linear-gradient(transparent,var(--night))}
+.hero .wrap{display:grid;gap:40px;padding:clamp(28px,6vw,72px) 0 clamp(56px,8vw,104px);align-items:center}
+@media(min-width:920px){.hero .wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1{margin:0 0 6px;line-height:0}
+.logo{display:block;width:min(100%,500px);height:auto;margin:0 0 22px;filter:drop-shadow(0 10px 40px #ff8fb740)}
+.headline{margin:0 0 16px;font:800 clamp(26px,3.6vw,38px)/1.12 var(--serif);letter-spacing:-.03em;max-width:21ch;text-wrap:balance}
+.lead{margin:0 0 32px;max-width:46ch;color:#dccfe0;font-size:clamp(17px,1.6vw,19px)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.cta{display:inline-flex;align-items:center;gap:12px;padding:16px 28px;color:#2a0a1b;background:var(--rose);border-radius:999px;font:700 17px/1 var(--sans);text-decoration:none;box-shadow:0 0 0 0 #ff8fb700,0 10px 30px -10px #ff8fb788;transition:background .18s,box-shadow .18s,transform .18s}
+.cta:hover{background:var(--rose-hi);box-shadow:0 0 0 6px #ff8fb722,0 14px 34px -10px #ff8fb7aa}
+.cta:active{transform:translateY(1px)}
+.cta svg{width:20px;height:20px;flex:none}
+.ghost{font-weight:600;color:var(--silver);text-decoration:none;border-bottom:1px solid #ffffff44;padding:4px 0}
+.ghost:hover{border-color:var(--rose)}
+.fine{margin:18px 0 0;color:var(--mist);font-size:14.5px}
+
+/* mapa de estrelas + janela do launcher */
+.sky{position:relative;aspect-ratio:1/1;max-width:560px;width:100%;margin-inline:auto}
+.sky svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.map .ring{fill:none;stroke:#c28d9f;stroke-opacity:.28;stroke-width:1}
+.map .link{fill:none;stroke:var(--rose);stroke-opacity:.55;stroke-width:1.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s .35s cubic-bezier(.5,0,.2,1) forwards}
+.map .link:nth-of-type(2){animation-delay:.7s}.map .link:nth-of-type(3){animation-delay:1s}.map .link:nth-of-type(4){animation-delay:1.3s}.map .link:nth-of-type(5){animation-delay:1.6s}
+.map .star{fill:#ffe3ee;opacity:0;animation:pop .6s forwards}
+.map .star:nth-of-type(1){animation-delay:.4s}.map .star:nth-of-type(2){animation-delay:.9s}.map .star:nth-of-type(3){animation-delay:1.3s}.map .star:nth-of-type(4){animation-delay:1.7s}.map .star:nth-of-type(5){animation-delay:2s}.map .star:nth-of-type(6){animation-delay:2.4s}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+.map .star{transform-box:fill-box;transform-origin:center}
+
+.win{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(78%,360px);padding:26px 24px 22px;text-align:center;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,#2a1838,#170f21);box-shadow:0 30px 60px -20px #000c,0 0 0 1px #ffffff08 inset}
+.win img{width:54px;height:54px;display:block;margin:0 auto 12px}
+.win b{display:block;font:700 18px/1.2 var(--serif);margin-bottom:4px;min-height:23px}
+.win span.msg{display:block;font-size:13.5px;color:#d3c4d1;min-height:21px}
+.bar{height:8px;margin:16px 0 8px;border-radius:99px;background:#2b1f33;border:1px solid #43304f;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#d96b98,var(--rose),var(--rose-hi));transition:width .5s ease}
+.win small{display:block;font-size:12px;color:var(--mist);min-height:16px;font-variant-numeric:tabular-nums}
+.win[data-done="true"] .bar i{background:linear-gradient(90deg,#4fbf8a,#82dfb1)}
+
+/* seções */
+section{padding:clamp(48px,7vw,88px) 0}
+h2{margin:0 0 14px;font:800 clamp(26px,3.6vw,36px)/1.1 var(--serif);letter-spacing:-.03em}
+.cols{display:grid;gap:32px}
+@media(min-width:860px){.cols{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px}}
+.cols>div>p{color:#dccfe0;max-width:40ch;margin:0}
+
+/* passos */
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps:before{content:"";position:absolute;left:19px;top:8px;bottom:8px;width:1px;background:linear-gradient(var(--wine),var(--line))}
+.steps li{position:relative;padding:0 0 30px 64px}
+.steps li:last-child{padding-bottom:0}
+.steps li:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:-2px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--night);border:1px solid var(--wine);color:var(--rose);font:700 18px/1 var(--serif)}
+.steps{counter-reset:step}
+.steps b{display:block;font-size:18px;margin-bottom:2px}
+.steps span{color:var(--mist)}
+
+/* ajuda */
+.help{background:linear-gradient(180deg,var(--plum2),var(--night))}
+details{border-top:1px solid var(--line);padding:4px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;font-weight:600;font-size:18px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";flex:none;width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--rose);font-weight:500;transition:transform .2s,background .2s}
+details[open] summary:after{transform:rotate(45deg);background:#ff8fb71a}
+details p{margin:0 0 20px;color:#dccfe0;max-width:62ch}
+kbd,code{font:600 .9em var(--sans);padding:2px 7px;border:1px solid var(--line);border-radius:5px;background:#1a1024}
+
+footer{padding:36px 0 52px;border-top:1px solid var(--line);color:var(--mist);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .map .link{animation:none;stroke-dashoffset:0}.map .star{animation:none;opacity:1}
+  *{transition:none!important}
+}
 </style>
 </head>
 <body>
+<header class="wrap">
+  <a class="brand" href="#"><img src="sigil.png" alt="">Incantum RP</a>
+  <a class="top-link" href="https://discord.gg/7wycnCGxhq">Discord da comunidade</a>
+</header>
+
 <main>
-  <p class="kicker">Incantum <span aria-hidden="true">/</span> Roleplay</p>
-  <h1>Baixe o Incantum Launcher</h1>
-  <p class="lead">Instale uma vez. O launcher se atualiza sozinho, inclusive o ArcaneMP e os arquivos do servidor, sem precisar baixar tudo de novo.</p>
-  <a class="cta" id="download" href="#">Baixar para Windows <span aria-hidden="true">↓</span></a>
-  <p class="meta">Windows 10 ou 11 · precisa do Hogwarts Legacy instalado (Steam ou Epic).</p>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <h1><img class="logo" src="incantum-logo.png" width="1000" height="288" alt="Incantum"><span class="sr">: launcher oficial do servidor de roleplay</span></h1>
+      <p class="headline">Instale uma vez. O resto se atualiza sozinho.</p>
+      <p class="lead">O Incantum Launcher mantém o ArcaneMP e os arquivos do servidor sempre na versão certa. Quando a staff publica uma novidade, ele baixa só o que mudou.</p>
+      <div class="actions">
+        <a class="cta" id="download" href="https://github.com/TheDevAndrew/incantum-launcher/releases/download/dados/Incantum-Launcher-Windows.zip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13m0 0-5-5m5 5 5-5M4 20h16"/></svg>
+          Baixar o launcher
+        </a>
+        <a class="ghost" href="#instalar">Ver como instalar</a>
+      </div>
+      <p class="fine">Para Windows 10 e 11, cerca de 390 MB. Precisa do Hogwarts Legacy instalado (Steam ou Epic).</p>
+    </div>
 
-  <section aria-labelledby="como">
-    <h2 id="como">Como instalar</h2>
-    <ol>
-      <li>Clique com o botão direito no ZIP e escolha <b>Extrair tudo</b>. Não abra de dentro do ZIP.</li>
-      <li>Abra a pasta extraída e execute <b>Incantum Launcher.exe</b>.</li>
-      <li>Entre com o Discord. Quando a staff aprovar sua conta, o botão <b>Jogar</b> libera.</li>
+    <div class="sky" aria-hidden="true">
+      <svg class="map" viewBox="0 0 400 400">
+        <circle class="ring" cx="200" cy="200" r="190"/>
+        <circle class="ring" cx="200" cy="200" r="140"/>
+        <path class="link" pathLength="1" d="M200 200 L70 110"/>
+        <path class="link" pathLength="1" d="M200 200 L330 90"/>
+        <path class="link" pathLength="1" d="M200 200 L345 255"/>
+        <path class="link" pathLength="1" d="M200 200 L150 345"/>
+        <path class="link" pathLength="1" d="M70 110 L40 230"/>
+        <circle class="star" cx="70" cy="110" r="3.2"/>
+        <circle class="star" cx="330" cy="90" r="2.6"/>
+        <circle class="star" cx="345" cy="255" r="3.4"/>
+        <circle class="star" cx="150" cy="345" r="2.4"/>
+        <circle class="star" cx="40" cy="230" r="2"/>
+        <circle class="star" cx="285" cy="360" r="1.8"/>
+      </svg>
+      <div class="win" id="win" data-done="false">
+        <img src="sigil.png" alt="">
+        <b id="w-title">Procurando atualizações</b>
+        <span class="msg" id="w-msg">Conferindo as novidades do Incantum…</span>
+        <div class="bar"><i id="w-fill"></i></div>
+        <small id="w-detail"></small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="instalar">
+  <div class="wrap cols">
+    <div>
+      <h2>Como instalar</h2>
+      <p>São três passos. Na primeira vez o jogo pode levar alguns minutos para abrir. Não feche.</p>
+    </div>
+    <ol class="steps">
+      <li><b>Extraia o ZIP</b><span>Clique com o botão direito no arquivo e escolha Extrair tudo. Não abra de dentro do ZIP.</span></li>
+      <li><b>Abra o launcher</b><span>Dentro da pasta extraída, execute <code>Incantum Launcher.exe</code>.</span></li>
+      <li><b>Entre com o Discord</b><span>Quando a staff aprovar sua conta, o botão Jogar libera.</span></li>
     </ol>
-    <p class="meta">Na primeira vez o jogo pode demorar alguns minutos para abrir. Não feche.</p>
-  </section>
+  </div>
+</section>
 
-  <section aria-labelledby="aviso">
-    <h2 id="aviso">O Windows ou o antivírus avisou algo?</h2>
-    <details>
-      <summary>Apareceu "O Windows protegeu o computador"</summary>
-      <p>Clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>. Isso só aparece na primeira vez, porque o launcher ainda não tem assinatura digital paga.</p>
-    </details>
-    <details>
-      <summary>O antivírus apagou ou bloqueou arquivos</summary>
-      <p>O ArcaneMP precisa entrar no processo do jogo para funcionar, e alguns antivírus confundem isso com ameaça. Restaure os arquivos no histórico de proteção e adicione a pasta do Incantum Launcher às exclusões. No Windows Defender: Segurança do Windows → Proteção contra vírus → Gerenciar configurações → Exclusões.</p>
-    </details>
-    <details>
-      <summary>Quero ter certeza do arquivo que baixei</summary>
-      <p>Baixe somente por este site. Os arquivos são conferidos por hash (SHA-256) a cada atualização, e o launcher recusa qualquer arquivo diferente do que a staff publicou.</p>
-    </details>
-  </section>
-
-  <footer>Dúvidas? Chame a staff no <a href="https://discord.gg/7wycnCGxhq">Discord do Incantum</a>.</footer>
+<section class="help">
+  <div class="wrap cols">
+    <div>
+      <h2>O Windows ou o antivírus reclamou?</h2>
+      <p>É esperado. O launcher ainda não tem assinatura digital paga, e o ArcaneMP precisa entrar no processo do jogo, o que alguns antivírus estranham.</p>
+    </div>
+    <div>
+      <details>
+        <summary>Apareceu “O Windows protegeu o computador”</summary>
+        <p>Clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>. Isso só aparece na primeira vez.</p>
+      </details>
+      <details>
+        <summary>O antivírus apagou ou bloqueou arquivos</summary>
+        <p>Restaure os arquivos no histórico de proteção e adicione a pasta do Incantum Launcher às exclusões. No Windows Defender: Segurança do Windows, Proteção contra vírus e ameaças, Gerenciar configurações, Exclusões.</p>
+      </details>
+      <details>
+        <summary>Como saber se o arquivo é o oficial</summary>
+        <p>Baixe somente por esta página. A cada atualização o launcher confere o hash (SHA-256) de cada arquivo e recusa qualquer um diferente do que a staff publicou.</p>
+      </details>
+    </div>
+  </div>
+</section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <span>Incantum RP, servidor de roleplay de Hogwarts Legacy.</span>
+    <span>Dúvidas? Chame a staff no <a href="https://discord.gg/7wycnCGxhq">Discord</a>.</span>
+  </div>
+</footer>
+
 <script>
-  // Publicar.ps1 mantem o instalador na release "dados" do repositorio abaixo.
-  var REPO = 'TheDevAndrew/incantum-launcher';
-  document.getElementById('download').href = 'https://github.com/' + REPO + '/releases/download/dados/Incantum-Launcher-Windows.zip';
+(function () {
+  // A janela do hero repete o ciclo real do launcher: procurar, baixar, concluir.
+  var win = document.getElementById('win'), t = document.getElementById('w-title'), m = document.getElementById('w-msg'),
+      f = document.getElementById('w-fill'), d = document.getElementById('w-detail');
+  function set(o) { t.textContent = o.t; m.textContent = o.m; f.style.width = o.p + '%'; d.textContent = o.d || ''; win.dataset.done = String(!!o.done); }
+  var done = { t: 'Tudo atualizado', m: 'Pronto para jogar.', p: 100, d: '', done: true };
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { set(done); return; }
+  var steps = [
+    { t: 'Procurando atualizações', m: 'Conferindo as novidades do Incantum…', p: 6, d: '' },
+    { t: 'Baixando novidades', m: 'Arquivo 1 de 2', p: 22, d: '4,1 MB de 18,6 MB  ·  22%' },
+    { t: 'Baixando novidades', m: 'Arquivo 1 de 2', p: 51, d: '9,5 MB de 18,6 MB  ·  51%' },
+    { t: 'Baixando novidades', m: 'Arquivo 2 de 2', p: 78, d: '14,5 MB de 18,6 MB  ·  78%' },
+    done
+  ];
+  var i = 0;
+  set(steps[0]);
+  setInterval(function () { i = (i + 1) % (steps.length + 1); if (i < steps.length) set(steps[i]); }, 1700);
+})();
 </script>
 </body>
 </html>
