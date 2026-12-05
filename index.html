@@ -60,6 +60,40 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 .hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;height:clamp(560px,100svh,900px);overflow:hidden;background:var(--night)}
 .hero>img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;z-index:-2}
 .hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d0a1299 0,transparent 16%,transparent 52%,#0d0a12d9 78%,var(--night) 100%)}
+/* movimento do topo (o mesmo do launcher): ceu que deriva, orbitas que se deslocam, brilhos que cintilam e a arte que acompanha o mouse */
+.fx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.fx .sky{position:absolute;inset:-15%;opacity:.5;mix-blend-mode:screen;transform:rotate(-9deg);background-image:radial-gradient(1px 1px at 28px 49px,#e4cad6 80%,transparent),radial-gradient(1px 1px at 66px 29px,#dabacf 70%,transparent),radial-gradient(2px 2px at 18px 58px,#bc839a,transparent);background-size:137px 123px,179px 103px,237px 191px}
+.fx .orbit{position:absolute;left:50%;top:41%;translate:-50% -50%;width:min(940px,86vw);aspect-ratio:1;border-radius:50%;border:1px solid #c28d9f30;outline:1px solid #c28d9f1c;outline-offset:10px;box-shadow:0 0 0 53px #bf87a006,0 0 0 54px #bf87a01a}
+.fx .orbit:before,.fx .orbit:after{content:"";position:absolute;inset:9% -19%;border-radius:50%;border:1px solid #c28d9f26;transform:rotate(-24deg) scaleY(.55)}
+.fx .orbit:after{transform:rotate(24deg) scaleY(.55)}
+.fx .dust{position:absolute;inset:0}
+.fx .dust i{position:absolute;width:14px;height:14px;left:12%;top:26%;background:#ffcede;-webkit-mask:var(--spark) center/contain no-repeat;mask:var(--spark) center/contain no-repeat;opacity:.9}
+.fx .dust i:nth-child(2){left:84%;top:20%;width:11px;height:11px}
+.fx .dust i:nth-child(3){left:70%;top:56%;width:16px;height:16px}
+.fx .dust i:nth-child(4){left:22%;top:54%;width:10px;height:10px}
+.fx .dust i:nth-child(5){left:92%;top:44%;width:13px;height:13px}
+.fx .dust i:nth-child(6){left:36%;top:14%;width:9px;height:9px}
+.fx .dust i:nth-child(7){left:55%;top:8%;width:12px;height:12px}
+.hero>img.art{scale:1.05;will-change:translate}
+@media(prefers-reduced-motion:no-preference){
+  .fx .sky{animation:sky-drift 36s ease-in-out infinite alternate}
+  .fx .orbit:after{animation:orbit-shift 19s ease-in-out infinite alternate}
+  .fx .dust i{animation:shimmer 5s ease-in-out infinite alternate}
+  .fx .dust i:nth-child(2){animation-delay:-2s}.fx .dust i:nth-child(3){animation-delay:-4s}.fx .dust i:nth-child(4){animation-delay:-3s}
+  .fx .dust i:nth-child(5){animation-delay:-1s}.fx .dust i:nth-child(6){animation-delay:-4.5s}.fx .dust i:nth-child(7){animation-delay:-2.5s}
+  /* a unica entrada: a arte aproxima e, logo depois, o texto sobe */
+  .hero>img.art{animation:art-in 1.5s cubic-bezier(.2,.7,.2,1) both}
+  .hero-inner{animation:rise .9s .5s cubic-bezier(.2,.7,.2,1) both}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .hero>img.art{translate:calc(var(--px,0) * -14px) calc(var(--py,0) * -8px);transition:translate .25s ease-out}
+  .fx .dust{translate:calc(var(--px,0) * 18px) calc(var(--py,0) * 10px);transition:translate .3s ease-out}
+}
+@keyframes sky-drift{from{translate:0 0}to{translate:-28px -16px}}
+@keyframes orbit-shift{from{transform:rotate(24deg) scaleY(.55)}to{transform:rotate(30deg) scaleY(.5)}}
+@keyframes shimmer{from{opacity:.15;scale:.6}to{opacity:1;scale:1.15}}
+@keyframes art-in{from{opacity:0;scale:1.14}to{opacity:1;scale:1.05}}
+@keyframes rise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
 .hero-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 40px;align-items:end;padding-bottom:clamp(22px,3.4vw,40px)}
 .headline{margin:0 0 8px;font:800 clamp(28px,3.4vw,42px)/1.08 var(--sans);letter-spacing:-.035em;max-width:24ch;text-wrap:balance;text-shadow:0 2px 24px #000a}
 .lead{margin:0;max-width:56ch;color:#e6d9e8;font-size:clamp(16px,1.3vw,18px);text-shadow:0 1px 14px #000b}
@@ -82,6 +116,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
   .hero{display:block;height:auto}
   .hero>img.art{position:relative;inset:auto;height:auto;aspect-ratio:16/10;display:block}
   .hero:before{inset:0 0 auto 0;aspect-ratio:16/10;height:auto;background:linear-gradient(180deg,#0d0a1299 0,transparent 22%,transparent 62%,var(--night) 100%)}
+  .fx{inset:0 0 auto 0;aspect-ratio:16/10;height:auto}
   .hero-inner{grid-template-columns:1fr;margin-top:-26px;position:relative;padding-bottom:30px}
   .lead{display:none}
   .headline{margin-bottom:2px}
@@ -196,6 +231,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
 <main>
 <div class="hero">
   <img class="art" src="hero-castelo.jpg" width="1920" height="1081" alt="Incantum: um castelo sobre a colina sob uma lua rosa, com o nome do servidor em letras de metal">
+  <div class="fx" aria-hidden="true"><div class="sky"></div><div class="orbit"></div><div class="dust"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
   <div class="wrap hero-inner">
     <h1 class="sr">Incantum RP, servidor de roleplay de Hogwarts Legacy</h1>
     <div class="copy">
@@ -355,6 +391,25 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   upBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+
+  // a arte acompanha o mouse (como a logo do launcher): so com mouse de verdade e sem "reduzir movimento"
+  var hero = document.querySelector('.hero');
+  var motion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  var px = 0, py = 0, frame = 0;
+  function resetParallax() { cancelAnimationFrame(frame); frame = 0; hero.style.removeProperty('--px'); hero.style.removeProperty('--py'); }
+  hero.addEventListener('pointermove', function (e) {
+    if (!motion.matches || e.pointerType === 'touch') return;
+    px = e.clientX; py = e.clientY;
+    if (frame) return;
+    frame = requestAnimationFrame(function () {
+      frame = 0; var b = hero.getBoundingClientRect();
+      hero.style.setProperty('--px', ((px - b.left) / b.width - 0.5).toFixed(3));
+      hero.style.setProperty('--py', ((py - b.top) / b.height - 0.5).toFixed(3));
+    });
+  });
+  hero.addEventListener('pointerleave', resetParallax);
+  window.addEventListener('blur', resetParallax);
+  if (motion.addEventListener) motion.addEventListener('change', resetParallax);
 
   // Status do servidor. Uma rotina do GitHub testa a porta de jogo por UDP, como o launcher faz,
   // e publica o resultado em status.json. Se o dado for antigo, o selo mostra a idade; sem dado, ele nao aparece. Sao so tres estados.

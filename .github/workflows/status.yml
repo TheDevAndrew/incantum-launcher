@@ -1,0 +1,36 @@
+# Copie para .github/workflows/status.yml no repositorio do site (exige a permissao "workflow" do gh).
+# A cada 10 minutos testa o servidor e publica o resultado na branch "status" (um unico commit, sem historico).
+name: status
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+    inputs:
+      estado:
+        description: 'auto = testar o servidor | iniciando = marcar como "iniciando" sem testar'
+        default: auto
+permissions:
+  contents: write
+concurrency:
+  group: status
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Testar o servidor
+        run: node publicar/status/probe.js "${{ github.event.inputs.estado || 'auto' }}" > status.json && cat status.json
+      - name: Publicar na branch status
+        run: |
+          mkdir out && cp status.json out/ && cd out
+          git init -q -b status
+          git config user.name "status-bot"
+          git config user.email "status-bot@users.noreply.github.com"
+          git add status.json
+          git commit -qm "status"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:status
