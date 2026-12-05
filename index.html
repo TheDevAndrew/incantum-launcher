@@ -53,6 +53,27 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 .status[data-state=opening]:before{background:var(--warn);box-shadow:0 0 0 4px #eab30840;animation:blink 1.4s ease-in-out infinite}
 .status[data-state=offline]:before{background:var(--bad);box-shadow:0 0 0 4px #ef444440}
 @keyframes blink{0%,100%{box-shadow:0 0 0 3px #eab30840}50%{box-shadow:0 0 0 8px #eab30800}}
+/* selo de status: o pill inteiro assume a cor do estado (verde / amarelo / vermelho), o ponto pulsa de um jeito por estado e a troca de estado tem transicao */
+.status{--c:var(--warn);position:relative;overflow:hidden;transition:border-color .6s,background .6s,box-shadow .6s,transform .25s cubic-bezier(.3,1.4,.5,1)}
+.status[data-state=online]{--c:var(--ok)}
+.status[data-state=opening]{--c:var(--warn)}
+.status[data-state=offline]{--c:var(--bad)}
+.status[data-state]{border-color:rgba(255,255,255,.14);background:linear-gradient(100deg,rgba(255,255,255,.04),#0d0a12cc 55%);box-shadow:inset 0 0 0 1px transparent,0 0 18px -9px var(--c)}
+@supports (color:color-mix(in srgb,red 50%,blue)){
+  .status[data-state]{border-color:color-mix(in srgb,var(--c) 50%,transparent);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 20%,#0d0a12),#0d0a12cc 62%)}
+}
+.status[data-state]:hover{transform:translateY(-1px);box-shadow:inset 0 0 0 1px transparent,0 6px 22px -8px var(--c)}
+.status:after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,var(--c),transparent);transform:translateX(-160%) skewX(-14deg)}
+@keyframes status-swap{0%{opacity:.25;transform:scale(.92)}60%{transform:scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes status-ping{0%{box-shadow:0 0 0 0 var(--c)}80%,100%{box-shadow:0 0 0 10px transparent}}
+@keyframes status-sheen{0%,60%{transform:translateX(-160%) skewX(-14deg)}100%{transform:translateX(380%) skewX(-14deg)}}
+@media(prefers-reduced-motion:no-preference){
+  .status.swap{animation:status-swap .55s cubic-bezier(.3,1.3,.5,1)}
+  .status[data-state=online]:before{animation:status-ping 2.4s ease-out infinite}
+  .status[data-state=online]:after,.status[data-state=opening]:after{opacity:.22;animation:status-sheen 5s ease-in-out infinite}
+  .status[data-state=opening]:after{animation-duration:2.6s}
+  .status[data-state=offline]:before{animation:none;opacity:.85}
+}
 @media(max-width:700px){.pill.discord{display:none!important}}
 @media(max-width:520px){.brand span{display:none}.top .wrap{gap:10px}}
 
@@ -518,7 +539,13 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   var chips = document.querySelectorAll('.status');
   var labels = { online: 'Servidor online', opening: 'Servidor iniciando', offline: 'Servidor desligado' };
   function ago(ms) { var m = Math.max(1, Math.round(ms / 60000)); return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; }
-  function show(state, text, title) { chips.forEach(function (c) { c.dataset.state = state; c.textContent = text; c.title = title; }); }
+  function show(state, text, title) {
+    chips.forEach(function (c) {
+      var mudou = c.dataset.state !== state;
+      c.dataset.state = state; c.textContent = text; c.title = title;
+      if (mudou) { c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap'); }   // ao aparecer ou trocar de estado, o selo "estala" uma vez
+    });
+  }
   function hide() { chips.forEach(function (c) { c.removeAttribute('data-state'); c.textContent = ''; }); }
   function loadStatus() {
     // O raw.githubusercontent.com guarda o arquivo da branch por 5 min e ignora ?parametro; o jsDelivr limita a limpeza de cache. Saida: a cada 75 s
