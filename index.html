@@ -16,7 +16,7 @@
 <style>
 :root{
   color-scheme:dark;
-  --night:#0d0a12; --plum2:#1a1024; --rose:#ff8fb7; --rose-hi:#ffb8d1; --silver:#eee6f1; --wine:#8e2a5c; --mist:#b9aabd; --line:#3a2a45; --card:#150e1d;
+  --night:#110e16; --plum2:#1a1024; --rose:#ff8fb7; --rose-hi:#ffb8d1; --silver:#eee6f1; --wine:#8e2a5c; --mist:#b9aabd; --line:#3a2a45; --card:#150e1d;
   /* as cores de estado do servidor (inventario, cargos, admin): verde, amarelo e vermelho */
   --ok:#22c55e; --warn:#eab308; --bad:#ef4444;
   --sans:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
@@ -84,14 +84,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 .hero>img.castle{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:-4}
 .scrim{position:absolute;inset:0;z-index:-3;background:rgba(10,7,14,.42)}
 /* centralizada no espaco LIVRE acima do bloco de texto (nao na caixa toda do hero, que o texto ocupa por baixo) - --art-top calculado por JS */
-.hero>img.art{position:absolute;left:50%;top:var(--art-top,30%);translate:-50% -50%;width:min(46vw,400px);max-height:46%;height:auto;object-fit:contain;z-index:-2;transform-style:preserve-3d;filter:drop-shadow(0 14px 32px #000d) drop-shadow(0 0 46px #ff8fb74d)}
+.hero>img.art{position:absolute;left:50%;top:var(--art-top,30%);translate:-50% -50%;width:min(46vw,400px);max-height:46%;height:auto;object-fit:contain;z-index:1;transform-style:preserve-3d;filter:drop-shadow(0 14px 32px #000d) drop-shadow(0 0 46px #ff8fb74d)}
 .hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d0a1266 0,transparent 16%,transparent 52%,#0d0a12d9 78%,var(--night) 100%)}
 /* movimento do topo (o mesmo do launcher): ceu que deriva, orbitas que se deslocam, brilhos que cintilam e a arte que acompanha o mouse */
 .fx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .fx .sky{position:absolute;inset:-15%;opacity:.8;mix-blend-mode:screen;transform:rotate(-9deg);background-image:radial-gradient(1.4px 1.4px at 28px 49px,#f3dde8 90%,transparent),radial-gradient(1.4px 1.4px at 66px 29px,#ecc9d9 85%,transparent),radial-gradient(2.4px 2.4px at 18px 58px,#e0a4bf,transparent);background-size:137px 123px,179px 103px,237px 191px}
-.fx .orbit{position:absolute;left:50%;top:41%;translate:-50% -50%;width:min(940px,86vw);aspect-ratio:1;border-radius:50%;border:1px solid #d79bb848;outline:1px solid #d79bb82e;outline-offset:10px;box-shadow:0 0 0 53px #d79bb80a,0 0 0 54px #d79bb81c}
-.fx .orbit:before,.fx .orbit:after{content:"";position:absolute;inset:9% -19%;border-radius:50%;border:1px solid #d79bb840;transform:rotate(-24deg) scaleY(.55)}
-.fx .orbit:after{transform:rotate(24deg) scaleY(.55)}
 .fx .dust{position:absolute;inset:0}
 .fx .dust i{position:absolute;width:14px;height:14px;left:12%;top:26%;background:#ffcede;-webkit-mask:var(--spark) center/contain no-repeat;mask:var(--spark) center/contain no-repeat;opacity:.9}
 .fx .dust i:nth-child(2){left:84%;top:20%;width:11px;height:11px}
@@ -103,7 +100,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 .hero>img.art{will-change:translate}
 @media(prefers-reduced-motion:no-preference){
   .fx .sky{animation:sky-drift 36s ease-in-out infinite alternate}
-  .fx .orbit:after{animation:orbit-shift 19s ease-in-out infinite alternate}
   .fx .dust i{animation:shimmer 5s ease-in-out infinite alternate}
   .fx .dust i:nth-child(2){animation-delay:-2s}.fx .dust i:nth-child(3){animation-delay:-4s}.fx .dust i:nth-child(4){animation-delay:-3s}
   .fx .dust i:nth-child(5){animation-delay:-1s}.fx .dust i:nth-child(6){animation-delay:-4.5s}.fx .dust i:nth-child(7){animation-delay:-2.5s}
@@ -112,16 +108,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
   .hero-inner{animation:rise .9s .5s cubic-bezier(.2,.7,.2,1) both}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  /* a logo inclina em 3D com o mesmo mouse que ja controla o paralaxe do hero inteiro (--px/--py), sem precisar passar o mouse em cima dela */
-  .hero>img.art{translate:calc(-50% + var(--px,0) * -18px) calc(-50% + var(--py,0) * -10px);transform:perspective(1000px) rotateX(calc(var(--py,0) * -22deg)) rotateY(calc(var(--px,0) * 26deg));transition:translate .25s ease-out,transform .25s ease-out}
+  /* o paralaxe (translate) continua com o mouse no hero inteiro; a INCLINACAO (rotateX/rotateY) so com o mouse em cima da logo (--rx/--ry, via tiltar()) */
+  .hero>img.art{translate:calc(-50% + var(--px,0) * -18px) calc(-50% + var(--py,0) * -10px);transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:translate .25s ease-out,transform .25s ease-out}
+  .hero>img.art.tilt{transition:translate .25s ease-out}
   .fx .dust{translate:calc(var(--px,0) * 18px) calc(var(--py,0) * 10px);transition:translate .3s ease-out}
 }
 @keyframes sky-drift{from{translate:0 0}to{translate:-28px -16px}}
-@keyframes orbit-shift{from{transform:rotate(24deg) scaleY(.55)}to{transform:rotate(30deg) scaleY(.5)}}
 @keyframes shimmer{from{opacity:.15;scale:.6}to{opacity:1;scale:1.15}}
 @keyframes art-in{from{opacity:0;scale:1.14}to{opacity:1;scale:1.05}}
 @keyframes rise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
-.hero-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 40px;align-items:end;padding-bottom:clamp(22px,3.4vw,40px)}
+.hero-inner{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 40px;align-items:end;padding-bottom:clamp(22px,3.4vw,40px)}
 .headline{margin:0 0 8px;font:800 clamp(28px,3.4vw,42px)/1.08 var(--sans);letter-spacing:-.035em;max-width:24ch;text-wrap:balance;text-shadow:0 2px 24px #000a}
 .lead{margin:0;max-width:56ch;color:#e6d9e8;font-size:clamp(16px,1.3vw,18px);text-shadow:0 1px 14px #000b}
 .buy{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
@@ -222,7 +218,8 @@ code{font:600 .9em var(--sans);padding:2px 7px;border:1px solid var(--line);bord
 .tip{margin:12px 0 0;color:var(--mist);font-size:14.5px}
 
 /* atualiza sozinho */
-.auto{background:radial-gradient(ellipse 60% 90% at 80% 50%,#3a1f4a 0,transparent 66%),var(--night)}
+/* mesma cor solida do resto do site (igual ao fim do hero), sem degrade proprio: pedido do dono, as cores variando de secao a secao ficava feio ao rolar */
+.auto{background:var(--night)}
 .auto .wrap{display:grid;gap:26px;align-items:center}
 @media(min-width:900px){.auto .wrap{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:56px}}
 .auto ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px}
@@ -254,7 +251,7 @@ code{font:600 .9em var(--sans);padding:2px 7px;border:1px solid var(--line);bord
 .win[data-done="true"] .bar i{background:linear-gradient(90deg,#4fbf8a,#82dfb1)}
 
 /* dúvidas: o ícone é a estrela da logo, no lugar do + */
-.faq{background:linear-gradient(180deg,var(--plum2),var(--night))}
+.faq{background:var(--night)}
 details{border-top:1px solid var(--line)}
 details:last-of-type{border-bottom:1px solid var(--line)}
 summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 0;font-weight:600;font-size:17px}
@@ -324,7 +321,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   <img class="castle" src="hero-castelo-3.jpg" width="1600" height="900" alt="" aria-hidden="true">
   <div class="scrim" aria-hidden="true"></div>
   <img class="art" src="incantum-logo.png" width="900" height="333" alt="Incantum">
-  <div class="fx" aria-hidden="true"><div class="sky"></div><div class="orbit"></div><div class="dust"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="fx" aria-hidden="true"><div class="sky"></div><div class="dust"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
   <div class="wrap hero-inner">
     <h1 class="sr">Incantum RP, servidor de roleplay de Hogwarts Legacy</h1>
     <div class="copy">
@@ -518,7 +515,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
     });
   }
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    document.querySelectorAll('.win, .steps li').forEach(function (el) { tiltar(el, el.classList.contains('win') ? 10 : 6); });
+    document.querySelectorAll('.win, .steps li, .hero>img.art').forEach(function (el) { tiltar(el, el.classList.contains('win') ? 10 : el.classList.contains('art') ? 20 : 6); });
   }
 
   document.querySelectorAll('details').forEach(function (d) {
