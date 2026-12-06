@@ -16,7 +16,7 @@ async function gravar(ms, feitico) {
   let fluxo = null, ctx = null;
   try {
     sinal("pedindo");
-    try { fluxo = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false } }); }
+    try { fluxo = await Promise.race([navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false } }), new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("o pedido do microfone ficou sem resposta"), { name: "SemResposta" })), 7000))]); }
     catch (e) { sinal("erro", { erro: String(e && e.name || e).slice(0, 40), msg: String(e && e.message || "").slice(0, 80), seguro: window.isSecureContext === true, origem: location.origin }); ocupado = false; return; }
     ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
     const fonte = ctx.createMediaStreamSource(fluxo), proc = ctx.createScriptProcessor(4096, 1, 1), partes = [];
