@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Incantum - microfone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>html,body{margin:0;background:transparent;color:#f1eef0;font:14px system-ui,sans-serif}</style></head>
+<body>
+<!-- Página INVISÍVEL usada pelo jogo (resource br-fala do servidor Incantum) só para ABRIR O MICROFONE quando o jogador aperta "Gravar" na tela de pronúncia.
+     Não guarda nem envia nada por conta própria: o áudio (3 a 4 s) volta apenas ao script do jogo, que o entrega ao servidor do jogo. Sem rastreio, sem cookies. -->
+<script>
+"use strict";
+const enviar = (nome, dados) => { try { if (typeof callEvent === "function") callEvent(nome, JSON.stringify(dados || {})); } catch (_) {} };
+let ocupado = false;
+const sinal = (fase, extra) => enviar("mic-estado", Object.assign({ fase }, extra || {}));
+
+async function gravar(ms, feitico) {
+  if (ocupado) return; ocupado = true;
+  let fluxo = null, ctx = null;
+  try {
+    sinal("pedindo");
+    try { fluxo = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false } }); }
+    catch (e) { sinal("erro", { erro: String(e && e.name || e).slice(0, 40), msg: String(e && e.message || "").slice(0, 80), seguro: window.isSecureContext === true, origem: location.origin }); ocupado = false; return; }
+    ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    const fonte = ctx.createMediaStreamSource(fluxo), proc = ctx.createScriptProcessor(4096, 1, 1), partes = [];
+    let ultimo = 0;
+    proc.onaudioprocess = (ev) => {
+      const x = new Float32Array(ev.inputBuffer.getChannelData(0)); partes.push(x);
+      const t = Date.now(); if (t - ultimo > 120) { ultimo = t; let p = 0; for (let i = 0; i < x.length; i += 8) p = Math.max(p, Math.abs(x[i])); enviar("mic-nivel", { p: Math.min(1, p * 1.4) }); }
+    };
+    fonte.connect(proc); proc.connect(ctx.destination);
+    sinal("gravando", { ms });
+    await new Promise((r) => setTimeout(r, ms));
+    proc.disconnect(); fonte.disconnect(); fluxo.getTracks().forEach((t) => t.stop()); const taxa = ctx.sampleRate; await ctx.close(); ctx = null; fluxo = null;
+    let n = 0; for (const p of partes) n += p.length; const pcm = new Int16Array(n); let o = 0;
+    for (const p of partes) for (let i = 0; i < p.length; i++) pcm[o++] = Math.max(-32768, Math.min(32767, Math.round(p[i] * 32767)));
+    let pcm16 = pcm;
+    if (taxa !== 16000) { const k = taxa / 16000, m2 = Math.floor(pcm.length / k); pcm16 = new Int16Array(m2); for (let i = 0; i < m2; i++) { const x = i * k, j = Math.floor(x), f = x - j; pcm16[i] = Math.round(pcm[j] * (1 - f) + (pcm[j + 1] ?? pcm[j]) * f); } }
+    // corta o silêncio das pontas (deixa 0,15 s) para caber em 4 s
+    let a = 0, b = pcm16.length; const lim = 600; while (a < b && Math.abs(pcm16[a]) < lim) a++; while (b > a && Math.abs(pcm16[b - 1]) < lim) b--;
+    const m = 2400; a = Math.max(0, a - m); b = Math.min(pcm16.length, b + m);
+    const corte = pcm16.slice(a, b), bytes = new Uint8Array(corte.buffer, corte.byteOffset, corte.byteLength);
+    const TAM = 6000, total = Math.max(1, Math.ceil(bytes.length / TAM)); sinal("enviando");
+    const blocos = []; for (let i = 0; i < total; i++) { let s = ""; const f = bytes.subarray(i * TAM, (i + 1) * TAM); for (let k = 0; k < f.length; k++) s += String.fromCharCode(f[k]); blocos.push(btoa(s)); }
+    enviar("clipe", { feitico, taxa: 16000, blocos });
+  } catch (e) {
+    sinal("erro", { erro: String(e && e.name || e).slice(0, 40), msg: String(e && e.message || "").slice(0, 80) });
+    try { if (fluxo) fluxo.getTracks().forEach((t) => t.stop()); } catch (_) {}
+    try { if (ctx) await ctx.close(); } catch (_) {}
+  }
+  ocupado = false;
+}
+
+window.addEventListener("gravar", (e) => { let d = {}; try { d = JSON.parse(e.detail || "{}"); } catch (_) {} gravar(Math.max(1500, Math.min(4000, Number(d.ms) || 3500)), String(d.feitico || "").slice(0, 60)); });
+window.addEventListener("sondar", async () => {
+  const r = { seguro: window.isSecureContext === true, origem: location.origin, mediaDevices: typeof (navigator && navigator.mediaDevices) };
+  try { if (navigator.permissions && navigator.permissions.query) { const p = await navigator.permissions.query({ name: "microphone" }); r.permissao = p.state; } } catch (e) { r.permissao = "erro"; }
+  sinal("sonda", r);
+});
+sinal("pronto", { seguro: window.isSecureContext === true, origem: location.origin });
+</script></body></html>
