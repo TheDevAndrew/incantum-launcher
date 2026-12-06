@@ -80,7 +80,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 /* topo da página: cabe na primeira tela, com o botão de download à vista */
 /* fundo solido com os brilhos do launcher de verdade (nao mais foto): mesmo gradiente do .hero do Incantum Launcher */
 .hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;height:clamp(560px,100svh,900px);overflow:hidden;background:radial-gradient(ellipse 60% 90% at 53% 112%,#783c5d 0,transparent 43%),radial-gradient(ellipse 60% 90% at 30% 54%,#33203c,transparent 57%),linear-gradient(117deg,#10101c,#221526 56%,#14101c)}
-.hero>img.art{position:absolute;inset:0;margin:auto;width:min(48vw,420px);max-height:58%;height:auto;object-fit:contain;z-index:-2;filter:drop-shadow(0 20px 46px #000c) drop-shadow(0 0 70px #ff8fb73a)}
+.hero>img.art{position:absolute;inset:0;margin:auto;width:min(54vw,480px);max-height:62%;height:auto;object-fit:contain;z-index:-2;transform-style:preserve-3d;filter:drop-shadow(0 20px 46px #000c) drop-shadow(0 0 70px #ff8fb73a)}
 .hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d0a1299 0,transparent 16%,transparent 52%,#0d0a12d9 78%,var(--night) 100%)}
 /* movimento do topo (o mesmo do launcher): ceu que deriva, orbitas que se deslocam, brilhos que cintilam e a arte que acompanha o mouse */
 .fx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
@@ -108,7 +108,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
   .hero-inner{animation:rise .9s .5s cubic-bezier(.2,.7,.2,1) both}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .hero>img.art{translate:calc(var(--px,0) * -14px) calc(var(--py,0) * -8px);transition:translate .25s ease-out}
+  /* a logo inclina em 3D com o mesmo mouse que ja controla o paralaxe do hero inteiro (--px/--py), sem precisar passar o mouse em cima dela */
+  .hero>img.art{translate:calc(var(--px,0) * -14px) calc(var(--py,0) * -8px);transform:perspective(1100px) rotateX(calc(var(--py,0) * -14deg)) rotateY(calc(var(--px,0) * 16deg));transition:translate .25s ease-out,transform .25s ease-out}
   .fx .dust{translate:calc(var(--px,0) * 18px) calc(var(--py,0) * 10px);transition:translate .3s ease-out}
 }
 @keyframes sky-drift{from{translate:0 0}to{translate:-28px -16px}}
@@ -176,7 +177,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 @media(max-height:760px) and (min-width:761px){.headline{font-size:clamp(26px,3vw,34px)}.lead{display:none}.chips li:nth-child(n+3){display:none}}
 @media(max-height:620px) and (min-width:761px){.chips{display:none}}
 @media(max-width:760px){
-  .hero>img.art{width:min(62vw,300px);max-height:34%}
+  .hero>img.art{width:min(68vw,340px);max-height:36%}
   .hero-inner{grid-template-columns:1fr;position:relative;padding-bottom:30px}
   .lead{display:none}
   .headline{margin-bottom:2px}
