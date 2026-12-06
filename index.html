@@ -109,8 +109,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   /* o paralaxe (translate) continua com o mouse no hero inteiro; a INCLINACAO (rotateX/rotateY) so com o mouse em cima da logo (--rx/--ry, via tiltar()) */
-  .hero>img.art{translate:calc(-50% + var(--px,0) * -18px) calc(-50% + var(--py,0) * -10px);transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:translate .25s ease-out,transform .25s ease-out}
-  .hero>img.art.tilt{transition:translate .25s ease-out}
+  /* sem inclinacao (tilt): so o paralaxe leve com o mouse no hero inteiro */
+  .hero>img.art{translate:calc(-50% + var(--px,0) * -18px) calc(-50% + var(--py,0) * -10px);transition:translate .25s ease-out}
   .fx .dust{translate:calc(var(--px,0) * 18px) calc(var(--py,0) * 10px);transition:translate .3s ease-out}
 }
 @keyframes sky-drift{from{translate:0 0}to{translate:-28px -16px}}
@@ -238,15 +238,14 @@ code{font:600 .9em var(--sans);padding:2px 7px;border:1px solid var(--line);bord
 .auto li svg{width:19px;height:19px;flex:none;margin-top:3px;color:var(--rose)}
 .sky{position:relative;aspect-ratio:1/1;max-width:340px;width:100%;margin-inline:auto}
 .sky svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.map .ring{fill:none;stroke:#c28d9f;stroke-opacity:.28;stroke-width:1}
-.map .link{fill:none;stroke:var(--rose);stroke-opacity:.55;stroke-width:1.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
-.map .star{fill:#ffe3ee;opacity:0;transform-box:fill-box;transform-origin:center}
-.sky.in .link{animation:draw 2.4s .2s cubic-bezier(.5,0,.2,1) forwards}
-.sky.in .link:nth-of-type(2){animation-delay:.5s}.sky.in .link:nth-of-type(3){animation-delay:.8s}.sky.in .link:nth-of-type(4){animation-delay:1.1s}.sky.in .link:nth-of-type(5){animation-delay:1.4s}
-.sky.in .star{animation:pop .6s forwards}
-.sky.in .star:nth-of-type(1){animation-delay:.3s}.sky.in .star:nth-of-type(2){animation-delay:.7s}.sky.in .star:nth-of-type(3){animation-delay:1.1s}.sky.in .star:nth-of-type(4){animation-delay:1.5s}.sky.in .star:nth-of-type(5){animation-delay:1.8s}.sky.in .star:nth-of-type(6){animation-delay:2.1s}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes pop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+/* constelacao (linhas+estrelas) tirada: so aparecia uma vez ao rolar e na pratica nao dava pra ver. Os 2 circulos agora pulsam/giram em loop continuo, sempre visiveis */
+.map .ring{fill:none;stroke:#c28d9f;stroke-opacity:.28;stroke-width:1;transform-box:fill-box;transform-origin:center}
+@keyframes ring-pulse{0%,100%{stroke-opacity:.22;transform:scale(1)}50%{stroke-opacity:.5;transform:scale(1.035)}}
+@keyframes ring-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+  .map .ring-a{animation:ring-pulse 7s ease-in-out infinite}
+  .map .ring-b{animation:ring-pulse 7s ease-in-out infinite reverse,ring-spin 60s linear infinite}
+}
 .win{position:absolute;left:50%;top:50%;width:min(86%,300px);padding:22px 20px 18px;text-align:center;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,#2a1838,#170f21);box-shadow:0 30px 60px -20px #000c,0 0 0 1px #ffffff08 inset;overflow:hidden;transform-style:preserve-3d;will-change:transform;transition:border-color .3s,box-shadow .3s,transform .5s cubic-bezier(.2,.8,.2,1);transform:translate(-50%,-50%) perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 @media(hover:hover) and (pointer:fine){
   .win.tilt{transition:border-color .3s,box-shadow .3s}   /* enquanto o mouse se move, sem transition no transform: acompanha na hora, sem atraso */
@@ -304,7 +303,6 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .status:before{animation:none!important}
-  .map .link{animation:none!important;stroke-dashoffset:0}.map .star{animation:none!important;opacity:1}
   *{transition:none!important}
 }
 </style>
@@ -412,19 +410,8 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
     </div>
     <div class="sky" id="sky" aria-hidden="true">
       <svg class="map" viewBox="0 0 400 400">
-        <circle class="ring" cx="200" cy="200" r="190"/>
-        <circle class="ring" cx="200" cy="200" r="140"/>
-        <path class="link" pathLength="1" d="M200 200 L70 110"/>
-        <path class="link" pathLength="1" d="M200 200 L330 90"/>
-        <path class="link" pathLength="1" d="M200 200 L345 255"/>
-        <path class="link" pathLength="1" d="M200 200 L150 345"/>
-        <path class="link" pathLength="1" d="M70 110 L40 230"/>
-        <circle class="star" cx="70" cy="110" r="3.2"/>
-        <circle class="star" cx="330" cy="90" r="2.6"/>
-        <circle class="star" cx="345" cy="255" r="3.4"/>
-        <circle class="star" cx="150" cy="345" r="2.4"/>
-        <circle class="star" cx="40" cy="230" r="2"/>
-        <circle class="star" cx="285" cy="360" r="1.8"/>
+        <circle class="ring ring-a" cx="200" cy="200" r="190"/>
+        <circle class="ring ring-b" cx="200" cy="200" r="140"/>
       </svg>
       <div class="win" id="win" data-done="false">
         <img src="sigil.png" alt="">
@@ -529,7 +516,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
     });
   }
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    document.querySelectorAll('.win, .steps li, .hero>img.art').forEach(function (el) { tiltar(el, el.classList.contains('win') ? 10 : el.classList.contains('art') ? 8 : 6); });
+    document.querySelectorAll('.win, .steps li').forEach(function (el) { tiltar(el, el.classList.contains('win') ? 10 : 6); });
   }
 
   document.querySelectorAll('details').forEach(function (d) {
@@ -637,9 +624,6 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   document.addEventListener('visibilitychange', function () { if (!document.hidden) loadStatus(); });
   window.addEventListener('focus', loadStatus);
 
-  var sky = document.getElementById('sky');
-  if (reduce || !('IntersectionObserver' in window)) sky.classList.add('in');
-  else new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { sky.classList.add('in'); o.disconnect(); } }, { threshold: .35 }).observe(sky);
 
   var win = document.getElementById('win'), t = document.getElementById('w-title'), m = document.getElementById('w-msg'),
       f = document.getElementById('w-fill'), d = document.getElementById('w-detail');
