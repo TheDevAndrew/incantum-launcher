@@ -177,7 +177,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 @media(max-height:760px) and (min-width:761px){.headline{font-size:clamp(26px,3vw,34px)}.lead{display:none}.chips li:nth-child(n+3){display:none}}
 @media(max-height:620px) and (min-width:761px){.chips{display:none}}
 @media(max-width:760px){
-  .hero>img.art{width:min(58vw,260px);max-height:30%;top:8%;bottom:auto;margin:0;left:50%;translate:-50% 0}
+  .hero>img.art{width:min(58vw,260px);max-height:30%}
   .hero-inner{grid-template-columns:1fr;position:relative;padding-bottom:30px}
   .lead{display:none}
   .headline{margin-bottom:2px}
@@ -185,6 +185,17 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 
 /* seções */
 section{padding:clamp(34px,4.6vw,60px) 0}
+/* estrelinhas reaproveitadas do topo, espalhadas pelas secoes do site (pedido do dono: nao so no header) */
+.stars{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.stars i{position:absolute;opacity:.9;background:#ffcede;-webkit-mask:var(--spark) center/contain no-repeat;mask:var(--spark) center/contain no-repeat}
+.stars i:nth-child(1){left:6%;top:18%;width:11px;height:11px}
+.stars i:nth-child(2){left:92%;top:30%;width:9px;height:9px;animation-delay:-2s}
+.stars i:nth-child(3){left:14%;top:72%;width:13px;height:13px;animation-delay:-3.5s}
+.stars i:nth-child(4){left:80%;top:80%;width:10px;height:10px;animation-delay:-1.2s}
+.stars i:nth-child(5){left:48%;top:10%;width:8px;height:8px;animation-delay:-4s}
+@media(prefers-reduced-motion:no-preference){.stars i{animation:shimmer 5s ease-in-out infinite alternate}}
+section{position:relative}
+section>.wrap{position:relative;z-index:1}
 h2{margin:0 0 8px;font:800 clamp(24px,3vw,32px)/1.1 var(--sans);letter-spacing:-.03em}
 .sub{margin:0 0 22px;color:#d3c4d1;max-width:62ch;font-size:16px}
 h3{margin:0 0 4px;font:700 17px/1.25 var(--sans)}
@@ -325,7 +336,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   <div class="wrap hero-inner">
     <h1 class="sr">Incantum RP, servidor de roleplay de Hogwarts Legacy</h1>
     <div class="copy">
-      <p class="headline">Instale uma vez. O resto se atualiza sozinho.</p>
+      <p class="headline">Instale uma vez.<br>O resto se atualiza sozinho.</p>
       <p class="lead">O Incantum Launcher mantém o ArcaneMP e os arquivos do servidor sempre na versão certa. Quando a staff publica uma novidade, ele baixa só o que mudou.</p>
     </div>
     <div class="buy">
@@ -344,6 +355,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
 </div>
 
 <section id="instalar">
+<div class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="wrap">
     <h2>Como instalar</h2>
     <p class="sub">Três passos, e você entra no servidor.</p>
@@ -387,6 +399,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
 </section>
 
 <section class="auto" aria-labelledby="auto-t">
+<div class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="wrap">
     <div>
       <h2 id="auto-t">Ele se atualiza sozinho</h2>
@@ -425,6 +438,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
 </section>
 
 <section class="faq" id="duvidas">
+<div class="stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="wrap">
     <h2>Não consegue entrar?</h2>
     <p class="sub">Os problemas mais comuns e como resolver. Se nada der certo, chame a staff no <a class="discord-ico-link" href="https://discord.gg/7wycnCGxhq"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.3 5.4A17 17 0 0 0 15.1 4l-.5 1a15.7 15.7 0 0 0-5.2 0l-.5-1a17 17 0 0 0-4.2 1.4C2 9.4 1.3 13.3 1.6 17.1a17.2 17.2 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.3 12.3 0 0 0 10.8 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17.1 17.1 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7ZM8.7 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg> Discord</a> com um print da tela.</p>
