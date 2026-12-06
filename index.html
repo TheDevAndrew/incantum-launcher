@@ -240,11 +240,13 @@ code{font:600 .9em var(--sans);padding:2px 7px;border:1px solid var(--line);bord
 .sky svg.map{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 /* constelacao (linhas+estrelas) tirada: so aparecia uma vez ao rolar e na pratica nao dava pra ver. Os 2 circulos agora pulsam/giram em loop continuo, sempre visiveis */
 .map .ring{fill:none;stroke:#c28d9f;stroke-opacity:.28;stroke-width:1;transform-box:fill-box;transform-origin:center}
+/* o giro so aparece de verdade num circulo "desigual": ring-b vira um arco claro (traço+vão), nao uma linha uniforme */
+.map .ring-b{stroke:var(--rose);stroke-opacity:.6;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:220 659.6}
 @keyframes ring-pulse{0%,100%{stroke-opacity:.22;transform:scale(1)}50%{stroke-opacity:.5;transform:scale(1.035)}}
 @keyframes ring-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:no-preference){
   .map .ring-a{animation:ring-pulse 7s ease-in-out infinite}
-  .map .ring-b{animation:ring-pulse 7s ease-in-out infinite reverse,ring-spin 60s linear infinite}
+  .map .ring-b{animation:ring-spin 9s linear infinite}
 }
 .win{position:absolute;left:50%;top:50%;width:min(86%,300px);padding:22px 20px 18px;text-align:center;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,#2a1838,#170f21);box-shadow:0 30px 60px -20px #000c,0 0 0 1px #ffffff08 inset;overflow:hidden;transform-style:preserve-3d;will-change:transform;transition:border-color .3s,box-shadow .3s,transform .5s cubic-bezier(.2,.8,.2,1);transform:translate(-50%,-50%) perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 @media(hover:hover) and (pointer:fine){
