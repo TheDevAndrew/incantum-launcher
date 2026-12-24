@@ -339,7 +339,41 @@ const data = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '
 const chaveCarta = a => `incantum.carta:${a.protocol}:${a.status}`;
 const jaAbriu = a => { try { return localStorage.getItem(chaveCarta(a)) === '1'; } catch { return false; } };
 const marcarAberta = a => { try { localStorage.setItem(chaveCarta(a), '1'); } catch { /* sem armazenamento: continua como nova */ } };
-const selo = () => el('span', { class: 'lacre', 'aria-hidden': 'true' }, el('img', { src: '../sigil.png', alt: '' }));
+// Selo de cera com o brasão da casa: desenho próprio (escudo em quatro partes com um H).
+function selo() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const peca = (tag, attrs) => { const n = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+  // Borda irregular, como cera derramada.
+  const borda = Array.from({ length: 36 }, (_, i) => {
+    const raio = 47 + [2, -1, 1.5, -2, 0, 2.5, -1.5, 1, -0.5][i % 9], ang = i * Math.PI / 18;
+    return (i ? 'L' : 'M') + (50 + raio * Math.cos(ang)).toFixed(1) + ' ' + (50 + raio * Math.sin(ang)).toFixed(1);
+  }).join('') + 'Z';
+  const H = peca('text', { x: 50, y: 57.5, 'text-anchor': 'middle', class: 'selo-letra' });
+  H.textContent = 'H';
+  const svg = peca('svg', { viewBox: '0 0 100 100', class: 'lacre', 'aria-hidden': 'true' });
+  svg.append(
+    peca('path', { d: borda, class: 'selo-cera' }),
+    peca('circle', { cx: 50, cy: 50, r: 36, class: 'selo-anel' }),
+    peca('path', { d: 'M28 27h44v24c0 13-9 21-22 27-13-6-22-14-22-27z', class: 'selo-escudo' }),
+    peca('path', { d: 'M50 27v51M28 49h44', class: 'selo-risco' }),
+    peca('circle', { cx: 50, cy: 50, r: 11.5, class: 'selo-centro' }),
+    H,
+    ...[[39, 38], [61, 38], [39, 62], [61, 62]].map(([x, y]) => peca('path', { d: `M${x} ${y - 5}q1 4 5 5q-4 1-5 5q-1-4-5-5q4-1 5-5z`, class: 'selo-estrela' })));
+  return svg;
+}
+// Partes do envelope em desenho, para as dobras ficarem nítidas em qualquer tamanho.
+function dobras(classe, altura, partes) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: `0 0 340 ${altura}`, preserveAspectRatio: 'none', class: classe })) svg.setAttribute(k, v);
+  for (const [d, cor] of partes) {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', d); p.setAttribute('class', cor); p.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.append(p);
+  }
+  return svg;
+}
+const alerta = () => el('span', { class: 'alerta', 'aria-hidden': 'true' }, '!');
 // Fora dessas etapas é uma inscrição ainda sendo preenchida no Discord.
 const etapaDe = a => ETAPAS[a.status] || [a.statusLabel, 'Termine esta inscrição no Discord.'];
 
@@ -352,6 +386,7 @@ function carta(f, a, aoSair) {
       el('img', { src: '../incantum-logo.png', alt: 'Incantum', width: 260, height: 96 }),
       el('p', {}, 'Escola de Magia e Bruxaria de Hogwarts')),
     el('div', { class: 'carta-texto' },
+      selo(),
       el('p', { class: 'carta-form' }, f.label),
       el('h3', {}, titulo),
       el('p', { class: 'carta-frase' }, !entrada && a.status === 'approved' ? 'Agora você faz parte da equipe que dá vida ao castelo.' : frase),
@@ -391,8 +426,9 @@ function abrirCarta(f, a, aoFechar) {
     el('span', { class: 'env', 'aria-hidden': 'true' },
       el('span', { class: 'env-fundo' }),
       el('span', { class: 'env-papel' }, el('img', { src: '../incantum-logo.png', alt: '' }), el('i'), el('i'), el('i')),
-      el('span', { class: 'env-bolso' }),
-      el('span', { class: 'env-aba' }),
+      dobras('env-bolso', 220, [['M0 0L172 123L0 220Z', 'env-lado'], ['M340 0L168 123L340 220Z', 'env-lado'], ['M0 220L148 110Q170 95 192 110L340 220Z', 'env-base']]),
+      el('span', { class: 'env-para' }, el('small', {}, 'Para'), conta.user.name),
+      dobras('env-aba', 140, [['M0 0H340L190 123Q170 139 150 123Z', 'env-tampa']]),
       selo()),
     el('span', { class: 'cena-texto' }, el('strong', {}, 'Chegou uma carta para você'), el('span', {}, 'Toque para romper o lacre')));
   janela.append(envelope);
@@ -407,7 +443,7 @@ function notificacao(f, a, aoFechar) {
   const nova = !jaAbriu(a);
   const [titulo] = etapaDe(a);
   return el('li', {}, el('button', { type: 'button', class: 'notificacao' + (nova ? ' nova' : ''), onclick: () => abrirCarta(f, a, aoFechar) },
-    selo(),
+    alerta(),
     el('span', { class: 'notificacao-texto' },
       el('strong', {}, titulo),
       el('span', {}, a.status in ETAPAS ? `${f.label}, enviada em ${dia(a.sentAt)}` : f.label)),
@@ -421,7 +457,7 @@ function avisar(forms) {
   if (!novas.length) return;
   const aviso = el('div', { class: 'aviso', role: 'status' },
     el('button', { type: 'button', class: 'aviso-abrir', onclick: () => abrirCarta(novas[0], novas[0].application) },
-      selo(),
+      alerta(),
       el('span', { class: 'notificacao-texto' },
         el('strong', {}, novas.length > 1 ? `Você tem ${novas.length} cartas novas` : 'Chegou uma carta para você'),
         el('span', {}, `${novas[0].label}: ${etapaDe(novas[0].application)[0].toLowerCase()}`))),
