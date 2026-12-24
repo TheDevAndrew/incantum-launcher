@@ -17,6 +17,7 @@ function el(nome, props = {}, ...filhos) {
 }
 const botao = (texto, fazer, classe = '') => el('button', { type: 'button', class: ('pill ' + classe).trim(), onclick: fazer }, texto);
 function mostrar(...filhos) {
+  document.querySelector('.aviso')?.remove();
   app.replaceChildren(el('div', { class: 'tela' }, ...filhos));
   window.scrollTo(0, 0);
   app.focus({ preventScroll: true });
@@ -314,6 +315,14 @@ async function telaInsignias(dados, aviso) {
   );
 }
 
+// Só para a equipe: todas as etapas, sem precisar de inscrições de verdade.
+function previaCartas() {
+  mostrar(el('h1', {}, 'Prévia das cartas'), el('p', { class: 'fraco' }, 'Toque em uma notificação para ver a carta abrindo.'),
+    el('ul', { class: 'notificacoes' }, ...Object.keys(ETAPAS).map(status => notificacao({ type: 'allowlist', label: 'Allowlist' },
+      { protocol: 'INC-000000', status, sentAt: Date.now(), ...(status === 'redo' ? { note: 'Exemplo de orientação da equipe.' } : {}) }, previaCartas))),
+    el('div', { class: 'acoes' }, botao('Voltar ao perfil', carregar)));
+}
+
 /* ---------- perfil ---------- */
 /* ---------- cartas: cada inscrição é uma carta que mostra em que etapa está ---------- */
 const LAUNCHER = 'https://github.com/TheDevAndrew/incantum-launcher/releases/download/dados/Incantum-Launcher-Windows.zip';
@@ -327,52 +336,97 @@ const ETAPAS = {
 };
 const dia = ms => new Date(ms).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
 const data = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const chaveCarta = a => 'incantum.carta:' + a.protocol;
+const chaveCarta = a => `incantum.carta:${a.protocol}:${a.status}`;
 const jaAbriu = a => { try { return localStorage.getItem(chaveCarta(a)) === '1'; } catch { return false; } };
+const marcarAberta = a => { try { localStorage.setItem(chaveCarta(a), '1'); } catch { /* sem armazenamento: continua como nova */ } };
 const selo = () => el('span', { class: 'lacre', 'aria-hidden': 'true' }, el('img', { src: '../sigil.png', alt: '' }));
+// Fora dessas etapas é uma inscrição ainda sendo preenchida no Discord.
+const etapaDe = a => ETAPAS[a.status] || [a.statusLabel, 'Termine esta inscrição no Discord.'];
 
-function carta(f, a) {
+// A carta aberta: o papel com a etapa da inscrição.
+function carta(f, a, aoSair) {
   const entrada = f.type === 'allowlist';
-  // Fora dessas etapas é uma inscrição ainda sendo preenchida no Discord.
-  const [titulo, frase] = ETAPAS[a.status] || [a.statusLabel, 'Termine esta inscrição no Discord.'];
-  const texto = el('div', { class: 'carta-texto' });
-  const envelope = classe => el('span', { class: 'envelope ' + classe, 'aria-hidden': 'true' }, el('span', { class: 'envelope-aba' }), selo());
-
-  const escrever = () => texto.replaceChildren(...[
-    el('p', { class: 'carta-form' }, f.label),
-    el('h3', {}, titulo),
-    el('p', { class: 'carta-frase' }, !entrada && a.status === 'approved' ? 'Agora você faz parte da equipe que dá vida ao castelo.' : frase),
-    el('p', { class: 'carta-data' }, a.status in ETAPAS ? `Enviada em ${dia(a.sentAt)}. Protocolo ${a.protocol}.` : `Protocolo ${a.protocol}.`),
-    a.note ? el('p', { class: 'carta-nota' }, a.note) : null,
-    a.status === 'approved' ? el('p', {}, entrada
-      ? 'Antes de embarcar, confira se o cargo Bruxo já apareceu no seu Discord, leia as regras e baixe o launcher.'
-      : 'Entre no nosso Discord: a equipe vai falar com você sobre os próximos passos.') : null,
-    a.status === 'approved' ? el('div', { class: 'acoes' },
-      entrada ? el('a', { class: 'pill primary', href: LAUNCHER }, 'Baixar o launcher') : null,
-      el('a', { class: 'pill', href: DISCORD }, 'Entrar no Discord')) : null,
-    a.status === 'redo' && f.state === 'aberto' ? el('div', { class: 'acoes' }, botao('Refazer a inscrição', () => preencher(f), 'primary')) : null
-  ].filter(Boolean));
-
-  const folha = el('article', { class: 'pergaminho' },
+  const [titulo, frase] = etapaDe(a);
+  return el('article', { class: 'pergaminho' },
     el('header', {},
       el('img', { src: '../incantum-logo.png', alt: 'Incantum', width: 260, height: 96 }),
-      el('p', {}, 'Escola de Magia e Bruxaria de Hogwarts')));
+      el('p', {}, 'Escola de Magia e Bruxaria de Hogwarts')),
+    el('div', { class: 'carta-texto' },
+      el('p', { class: 'carta-form' }, f.label),
+      el('h3', {}, titulo),
+      el('p', { class: 'carta-frase' }, !entrada && a.status === 'approved' ? 'Agora você faz parte da equipe que dá vida ao castelo.' : frase),
+      el('p', { class: 'carta-data' }, a.status in ETAPAS ? `Enviada em ${dia(a.sentAt)}. Protocolo ${a.protocol}.` : `Protocolo ${a.protocol}.`),
+      a.note ? el('p', { class: 'carta-nota' }, a.note) : null,
+      a.status === 'approved' ? el('p', {}, entrada
+        ? 'Antes de embarcar, confira se o cargo Bruxo já apareceu no seu Discord, leia as regras e baixe o launcher.'
+        : 'Entre no nosso Discord: a equipe vai falar com você sobre os próximos passos.') : null,
+      a.status === 'approved' ? el('div', { class: 'acoes' },
+        entrada ? el('a', { class: 'pill primary', href: LAUNCHER }, 'Baixar o launcher') : null,
+        el('a', { class: 'pill', href: DISCORD }, 'Entrar no Discord')) : null,
+      a.status === 'redo' && f.state === 'aberto' ? el('div', { class: 'acoes' },
+        botao('Refazer a inscrição', () => { aoSair?.(); preencher(f); }, 'primary')) : null));
+}
 
-  // Aprovada e ainda fechada: a pessoa quebra o lacre para ler.
-  if (a.status === 'approved' && !jaAbriu(a)) {
-    const lacrada = el('button', { type: 'button', class: 'lacrada', onclick: () => {
-      try { localStorage.setItem(chaveCarta(a), '1'); } catch { /* sem armazenamento: volta lacrada */ }
-      escrever();
-      texto.classList.add('revelada');
-      lacrada.replaceWith(estouro(), texto);
-    } }, envelope('pulsa'), el('strong', {}, 'Chegou uma carta para você'), el('span', {}, `Sobre a sua inscrição em "${f.label}". Toque no lacre para abrir.`));
-    folha.append(lacrada);
-  } else {
-    if (a.status === 'pending') folha.append(envelope('solto'));
-    escrever();
-    folha.append(texto);
-  }
-  return folha;
+// Entrega da carta: envelope lacrado, o lacre rompe, a aba abre, o papel sai e se desdobra.
+function abrirCarta(f, a, aoFechar) {
+  document.querySelector('.aviso')?.remove();
+  const janela = el('dialog', { class: 'entrega', 'aria-label': `Carta sobre a inscrição em ${f.label}` });
+  let relogio;
+  const sair = () => { clearTimeout(relogio); janela.close(); janela.remove(); };
+  const fechar = () => { sair(); (aoFechar || painel)(); };
+  const desdobrar = () => {
+    janela.replaceChildren(el('div', { class: 'desdobrada' },
+      a.status === 'approved' ? estouro() : null,
+      carta(f, a, sair),
+      el('div', { class: 'guardar' }, botao('Guardar a carta', fechar))));
+    janela.scrollTop = 0;
+    marcarAberta(a);
+  };
+  const envelope = el('button', { type: 'button', class: 'cena', 'aria-label': 'Romper o lacre e abrir a carta', onclick: () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return desdobrar();
+    envelope.disabled = true;
+    envelope.classList.add('abrindo');
+    relogio = setTimeout(desdobrar, 2100);
+  } },
+    el('span', { class: 'env', 'aria-hidden': 'true' },
+      el('span', { class: 'env-fundo' }),
+      el('span', { class: 'env-papel' }, el('img', { src: '../incantum-logo.png', alt: '' }), el('i'), el('i'), el('i')),
+      el('span', { class: 'env-bolso' }),
+      el('span', { class: 'env-aba' }),
+      selo()),
+    el('span', { class: 'cena-texto' }, el('strong', {}, 'Chegou uma carta para você'), el('span', {}, 'Toque para romper o lacre')));
+  janela.append(envelope);
+  janela.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
+  janela.addEventListener('click', e => { if (e.target === janela) fechar(); });
+  document.body.append(janela);
+  janela.showModal();
+}
+
+// Cada inscrição vira uma notificação; a novidade ainda não lida fica marcada.
+function notificacao(f, a, aoFechar) {
+  const nova = !jaAbriu(a);
+  const [titulo] = etapaDe(a);
+  return el('li', {}, el('button', { type: 'button', class: 'notificacao' + (nova ? ' nova' : ''), onclick: () => abrirCarta(f, a, aoFechar) },
+    selo(),
+    el('span', { class: 'notificacao-texto' },
+      el('strong', {}, titulo),
+      el('span', {}, a.status in ETAPAS ? `${f.label}, enviada em ${dia(a.sentAt)}` : f.label)),
+    el('span', { class: 'notificacao-acao' }, nova ? 'Abrir carta' : 'Reler')));
+}
+
+// Aviso que desliza no canto quando há carta não lida.
+function avisar(forms) {
+  document.querySelector('.aviso')?.remove();
+  const novas = forms.filter(f => !jaAbriu(f.application));
+  if (!novas.length) return;
+  const aviso = el('div', { class: 'aviso', role: 'status' },
+    el('button', { type: 'button', class: 'aviso-abrir', onclick: () => abrirCarta(novas[0], novas[0].application) },
+      selo(),
+      el('span', { class: 'notificacao-texto' },
+        el('strong', {}, novas.length > 1 ? `Você tem ${novas.length} cartas novas` : 'Chegou uma carta para você'),
+        el('span', {}, `${novas[0].label}: ${etapaDe(novas[0].application)[0].toLowerCase()}`))),
+    el('button', { type: 'button', class: 'aviso-fechar', 'aria-label': 'Fechar aviso', onclick: () => aviso.remove() }, '×'));
+  document.body.append(aviso);
 }
 
 const FORMULARIOS = {
@@ -437,10 +491,11 @@ function painel() {
   mostrar(
     cabecalho(),
     el('h2', { id: 'inscricoes' }, 'Minhas inscrições'),
-    enviadas.length ? el('div', { class: 'cartas' }, ...enviadas.map(f => carta(f, f.application))) : el('p', { class: 'fraco' }, 'Você ainda não enviou nenhuma. Escolha um formulário abaixo.'),
+    enviadas.length ? el('ul', { class: 'notificacoes' }, ...enviadas.map(f => notificacao(f, f.application))) : el('p', { class: 'fraco' }, 'Você ainda não enviou nenhuma. Escolha um formulário abaixo.'),
     el('h2', { id: 'formularios' }, 'Formulários'),
     el('ul', { class: 'cartoes' }, ...conta.forms.filter(f => f.state !== 'oculto').map(cartaoFormulario))
   );
+  avisar(enviadas);
 }
 
 function entrada(mensagem) {
@@ -462,9 +517,7 @@ async function carregar() {
       history.replaceState(null, '', location.pathname);
       if (alvo === 'insignias' && conta.admin) await telaInsignias();
       // Só para a equipe conferir o visual, sem precisar de uma inscrição aprovada.
-      else if (alvo === 'carta' && conta.admin) mostrar(el('h1', {}, 'Prévia das cartas'), el('div', { class: 'cartas' },
-        ...Object.keys(ETAPAS).map(status => carta({ type: 'allowlist', label: 'Allowlist' }, { protocol: 'INC-000000', status, sentAt: Date.now(), ...(status === 'redo' ? { note: 'Exemplo de orientação da equipe.' } : {}) }))),
-        el('div', { class: 'acoes' }, botao('Voltar ao perfil', carregar)));
+      else if (alvo === 'carta' && conta.admin) previaCartas();
       else document.getElementById(alvo)?.scrollIntoView();
     }
   }
