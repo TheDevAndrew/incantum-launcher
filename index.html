@@ -74,6 +74,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
   .status[data-state=opening]:after{animation-duration:2.6s}
   .status[data-state=offline]:before{animation:none;opacity:.85}
 }
+.pill.inscrever{border-color:var(--rose);color:var(--rose-hi)}
+.pill.inscrever[hidden]{display:none}
 @media(max-width:700px){.pill.discord{display:none!important}}
 @media(max-width:520px){.brand span{display:none}.top .wrap{gap:10px}}
 
@@ -327,6 +329,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
       <a href="#duvidas">Dúvidas</a>
     </nav>
     <span class="status" role="status"></span>
+    <a class="pill inscrever" id="inscrever" href="conta/" hidden>Inscrever-se</a>
     <a class="pill discord" href="https://discord.gg/7wycnCGxhq">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.3 5.4A17 17 0 0 0 15.1 4l-.5 1a15.7 15.7 0 0 0-5.2 0l-.5-1a17 17 0 0 0-4.2 1.4C2 9.4 1.3 13.3 1.6 17.1a17.2 17.2 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.3 12.3 0 0 0 10.8 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17.1 17.1 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7ZM8.7 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
       Discord
@@ -650,6 +653,9 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   var i = 0; set(steps[0]);
   setInterval(function () { i = (i + 1) % (steps.length + 1); if (i < steps.length) set(steps[i]); }, 1700);
 })();
+</script>
+<script>/* o botao so aparece quando o sistema de inscricoes responde */
+fetch('/conta/api/pronto').then(function(r){return r.json()}).then(function(d){if(d.pronto)document.getElementById('inscrever').hidden=false}).catch(function(){});
 </script>
 </body>
 </html>
