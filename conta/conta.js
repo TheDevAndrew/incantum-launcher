@@ -209,8 +209,8 @@ function preencher(form) {
         const respostas = r.map((v, i) => (!visivel(form, r, i) ? '' : v));
         const { protocol } = await api('enviar', { type: form.type, version: form.version, answers: respostas, ...(codigo ? { code: codigo } : {}) });
         apagarRascunho(form);
-        mostrar(estouro(), el('h1', {}, 'Inscrição enviada'), el('p', { class: 'protocolo' }, protocol),
-          el('p', {}, 'Guarde esse protocolo. A equipe vai analisar e o resultado aparece no seu perfil; o bot também avisa no Discord.'),
+        mostrar(estouro(), el('div', { class: 'cartas' }, carta(form, { protocol, status: 'pending', sentAt: Date.now() })),
+          el('p', {}, 'Guarde o protocolo. O resultado aparece no seu perfil e o bot também avisa no Discord.'),
           el('div', { class: 'acoes' }, botao('Ver meu perfil', carregar, 'primary')));
       } catch (e) {
         if (e.status === 401) return entrada('Sua sessão expirou. Entre de novo; o rascunho continua salvo.');
@@ -315,67 +315,66 @@ async function telaInsignias(dados, aviso) {
 }
 
 /* ---------- perfil ---------- */
-const PASSOS = { pending: 1, interview: 2, interviewed: 3, approved: 3, rejected: 3, redo: 3 };
-function trilha(a) {
-  if (!(a.status in PASSOS)) return null;
-  const final = { approved: 'Aprovada', rejected: 'Reprovada', redo: 'Refazer' }[a.status];
-  const atual = PASSOS[a.status];
-  const classe = { approved: 'aprovada', rejected: 'reprovada', redo: 'refazer' }[a.status] || '';
-  return el('ol', { class: 'trilha ' + classe }, ...['Enviada', 'Em análise', 'Entrevista', final || 'Decisão'].map((t, i) =>
-    el('li', { class: [i <= atual ? 'feito' : '', i === atual ? 'atual' : ''].join(' ').trim(), 'aria-current': i === atual ? 'step' : undefined }, t)));
-}
-const data = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-
-/* ---------- carta de aprovação ---------- */
+/* ---------- cartas: cada inscrição é uma carta que mostra em que etapa está ---------- */
 const LAUNCHER = 'https://github.com/TheDevAndrew/incantum-launcher/releases/download/dados/Incantum-Launcher-Windows.zip';
+const ETAPAS = {
+  pending: ['Enviada', 'Esperando a equipe.'],
+  interview: ['Entrevista', 'A equipe quer conversar com você. Fique de olho no Discord.'],
+  interviewed: ['Em análise', 'A conversa já aconteceu e a equipe está decidindo.'],
+  approved: ['Inscrição aprovada', 'Há um lugar esperando por você em Hogwarts.'],
+  rejected: ['Não foi desta vez', 'A equipe não aprovou esta inscrição.'],
+  redo: ['Falta um ajuste', 'A equipe pediu para você refazer a inscrição.']
+};
+const dia = ms => new Date(ms).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+const data = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const chaveCarta = a => 'incantum.carta:' + a.protocol;
-const jaLeu = a => { try { return localStorage.getItem(chaveCarta(a)) === '1'; } catch { return false; } };
+const jaAbriu = a => { try { return localStorage.getItem(chaveCarta(a)) === '1'; } catch { return false; } };
 const selo = () => el('span', { class: 'lacre', 'aria-hidden': 'true' }, el('img', { src: '../sigil.png', alt: '' }));
 
-function abrirCarta(f, a) {
+function carta(f, a) {
   const entrada = f.type === 'allowlist';
-  const janela = el('dialog', { class: 'carta', 'aria-labelledby': 'carta-titulo' });
-  const fechar = () => { janela.close(); janela.remove(); painel(); };
-  janela.append(el('article', { class: 'papel-carta' },
-    selo(),
-    el('h2', { id: 'carta-titulo' }, 'Incantum'),
-    el('p', { class: 'carta-sub' }, 'Escola de Magia e Bruxaria de Hogwarts'),
-    el('p', { class: 'carta-nome' }, `Olá, ${conta.user.name}.`),
-    el('p', {}, entrada
-      ? 'Temos o prazer de informar que a sua inscrição foi aprovada. Há um lugar esperando por você em Hogwarts.'
-      : `Temos o prazer de informar que a sua candidatura em "${f.label}" foi aprovada. A partir de agora você faz parte da equipe que dá vida ao castelo.`),
-    el('p', {}, entrada
+  // Fora dessas etapas é uma inscrição ainda sendo preenchida no Discord.
+  const [titulo, frase] = ETAPAS[a.status] || [a.statusLabel, 'Termine esta inscrição no Discord.'];
+  const texto = el('div', { class: 'carta-texto' });
+  const envelope = classe => el('span', { class: 'envelope ' + classe, 'aria-hidden': 'true' }, el('span', { class: 'envelope-aba' }), selo());
+
+  const escrever = () => texto.replaceChildren(...[
+    el('p', { class: 'carta-form' }, f.label),
+    el('h3', {}, titulo),
+    el('p', { class: 'carta-frase' }, !entrada && a.status === 'approved' ? 'Agora você faz parte da equipe que dá vida ao castelo.' : frase),
+    el('p', { class: 'carta-data' }, a.status in ETAPAS ? `Enviada em ${dia(a.sentAt)}. Protocolo ${a.protocol}.` : `Protocolo ${a.protocol}.`),
+    a.note ? el('p', { class: 'carta-nota' }, a.note) : null,
+    a.status === 'approved' ? el('p', {}, entrada
       ? 'Antes de embarcar, confira se o cargo Bruxo já apareceu no seu Discord, leia as regras e baixe o launcher.'
-      : 'Fique de olho no Discord: a equipe vai falar com você sobre os próximos passos.'),
-    el('p', { class: 'assinatura' }, 'Com carinho,', el('br'), el('strong', {}, 'Equipe Incantum')),
-    el('p', { class: 'carta-protocolo' }, `Protocolo ${a.protocol}`),
-    el('div', { class: 'acoes' },
+      : 'Entre no nosso Discord: a equipe vai falar com você sobre os próximos passos.') : null,
+    a.status === 'approved' ? el('div', { class: 'acoes' },
       entrada ? el('a', { class: 'pill primary', href: LAUNCHER }, 'Baixar o launcher') : null,
-      botao('Guardar a carta', fechar))));
-  janela.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
-  document.body.append(janela);
-  janela.showModal();
-  janela.scrollTop = 0;
-  try { localStorage.setItem(chaveCarta(a), '1'); } catch { /* sem armazenamento: o envelope aparece de novo */ }
+      el('a', { class: 'pill', href: DISCORD }, 'Entrar no Discord')) : null,
+    a.status === 'redo' && f.state === 'aberto' ? el('div', { class: 'acoes' }, botao('Refazer a inscrição', () => preencher(f), 'primary')) : null
+  ].filter(Boolean));
+
+  const folha = el('article', { class: 'pergaminho' },
+    el('header', {},
+      el('img', { src: '../incantum-logo.png', alt: 'Incantum', width: 260, height: 96 }),
+      el('p', {}, 'Escola de Magia e Bruxaria de Hogwarts')));
+
+  // Aprovada e ainda fechada: a pessoa quebra o lacre para ler.
+  if (a.status === 'approved' && !jaAbriu(a)) {
+    const lacrada = el('button', { type: 'button', class: 'lacrada', onclick: () => {
+      try { localStorage.setItem(chaveCarta(a), '1'); } catch { /* sem armazenamento: volta lacrada */ }
+      escrever();
+      texto.classList.add('revelada');
+      lacrada.replaceWith(estouro(), texto);
+    } }, envelope('pulsa'), el('strong', {}, 'Chegou uma carta para você'), el('span', {}, `Sobre a sua inscrição em "${f.label}". Toque no lacre para abrir.`));
+    folha.append(lacrada);
+  } else {
+    if (a.status === 'pending') folha.append(envelope('solto'));
+    escrever();
+    folha.append(texto);
+  }
+  return folha;
 }
 
-// Envelope fechado no topo do perfil, enquanto a carta não for aberta.
-function correio(forms) {
-  return forms.filter(f => f.application?.status === 'approved' && !jaLeu(f.application)).map(f =>
-    el('button', { type: 'button', class: 'envelope', onclick: () => abrirCarta(f, f.application) },
-      el('span', { class: 'envelope-aba', 'aria-hidden': 'true' }), selo(),
-      el('span', { class: 'envelope-texto' }, el('strong', {}, 'Chegou uma carta para você'), el('span', {}, `Sobre a sua inscrição em "${f.label}". Toque para abrir.`))));
-}
-
-function linhaInscricao(f) {
-  const a = f.application;
-  return el('li', { class: 'linha' },
-    el('div', {}, el('h3', {}, f.label), el('p', { class: 'fraco' }, f.state === 'preenchendo' ? `${a.protocol}, ${a.statusLabel}` : `${a.protocol}, ${a.statusLabel.toLowerCase()}, enviada em ${data(a.sentAt)}`)),
-    a.status === 'redo' && f.state === 'aberto' ? botao('Refazer', () => preencher(f), 'primary')
-      : a.status === 'approved' ? botao('Ver a carta', () => abrirCarta(f, a)) : el('span'),
-    trilha(a),
-    a.note ? el('p', { class: 'nota' }, a.note) : null);
-}
 const FORMULARIOS = {
   allowlist: ['Para entrar no servidor e jogar com o seu personagem.', 'M14.5 4.5 19.500 9.500M4 20l1-5L15.500 4.500a2.100 2.100 0 0 1 3 0l1 1a2.100 2.100 0 0 1 0 3L9 19z'],
   professor: ['Para dar aulas e formar alunos em Hogwarts.', 'M12 6c-2-1.700-5-2-8-1v13c3-1 6-.700 8 1 2-1.700 5-2 8-1V5c-3-1-6-.700-8 1zm0 0v13'],
@@ -437,9 +436,8 @@ function painel() {
   const enviadas = conta.forms.filter(f => f.application);
   mostrar(
     cabecalho(),
-    ...correio(enviadas),
     el('h2', { id: 'inscricoes' }, 'Minhas inscrições'),
-    enviadas.length ? el('ul', { class: 'lista' }, ...enviadas.map(linhaInscricao)) : el('p', { class: 'fraco' }, 'Você ainda não enviou nenhuma. Escolha um formulário abaixo.'),
+    enviadas.length ? el('div', { class: 'cartas' }, ...enviadas.map(f => carta(f, f.application))) : el('p', { class: 'fraco' }, 'Você ainda não enviou nenhuma. Escolha um formulário abaixo.'),
     el('h2', { id: 'formularios' }, 'Formulários'),
     el('ul', { class: 'cartoes' }, ...conta.forms.filter(f => f.state !== 'oculto').map(cartaoFormulario))
   );
@@ -464,7 +462,9 @@ async function carregar() {
       history.replaceState(null, '', location.pathname);
       if (alvo === 'insignias' && conta.admin) await telaInsignias();
       // Só para a equipe conferir o visual, sem precisar de uma inscrição aprovada.
-      else if (alvo === 'carta' && conta.admin) abrirCarta({ type: 'allowlist', label: 'Allowlist' }, { protocol: 'INC-000000' });
+      else if (alvo === 'carta' && conta.admin) mostrar(el('h1', {}, 'Prévia das cartas'), el('div', { class: 'cartas' },
+        ...Object.keys(ETAPAS).map(status => carta({ type: 'allowlist', label: 'Allowlist' }, { protocol: 'INC-000000', status, sentAt: Date.now(), ...(status === 'redo' ? { note: 'Exemplo de orientação da equipe.' } : {}) }))),
+        el('div', { class: 'acoes' }, botao('Voltar ao perfil', carregar)));
       else document.getElementById(alvo)?.scrollIntoView();
     }
   }
