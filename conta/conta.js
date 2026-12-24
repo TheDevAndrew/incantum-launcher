@@ -326,11 +326,53 @@ function trilha(a) {
 }
 const data = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
+/* ---------- carta de aprovação ---------- */
+const LAUNCHER = 'https://github.com/TheDevAndrew/incantum-launcher/releases/download/dados/Incantum-Launcher-Windows.zip';
+const chaveCarta = a => 'incantum.carta:' + a.protocol;
+const jaLeu = a => { try { return localStorage.getItem(chaveCarta(a)) === '1'; } catch { return false; } };
+const selo = () => el('span', { class: 'lacre', 'aria-hidden': 'true' }, el('img', { src: '../sigil.png', alt: '' }));
+
+function abrirCarta(f, a) {
+  const entrada = f.type === 'allowlist';
+  const janela = el('dialog', { class: 'carta', 'aria-labelledby': 'carta-titulo' });
+  const fechar = () => { janela.close(); janela.remove(); painel(); };
+  janela.append(el('article', { class: 'papel-carta' },
+    selo(),
+    el('h2', { id: 'carta-titulo' }, 'Incantum'),
+    el('p', { class: 'carta-sub' }, 'Escola de Magia e Bruxaria de Hogwarts'),
+    el('p', { class: 'carta-nome' }, `Olá, ${conta.user.name}.`),
+    el('p', {}, entrada
+      ? 'Temos o prazer de informar que a sua inscrição foi aprovada. Há um lugar esperando por você em Hogwarts.'
+      : `Temos o prazer de informar que a sua candidatura em "${f.label}" foi aprovada. A partir de agora você faz parte da equipe que dá vida ao castelo.`),
+    el('p', {}, entrada
+      ? 'Antes de embarcar, confira se o cargo Bruxo já apareceu no seu Discord, leia as regras e baixe o launcher.'
+      : 'Fique de olho no Discord: a equipe vai falar com você sobre os próximos passos.'),
+    el('p', { class: 'assinatura' }, 'Com carinho,', el('br'), el('strong', {}, 'Equipe Incantum')),
+    el('p', { class: 'carta-protocolo' }, `Protocolo ${a.protocol}`),
+    el('div', { class: 'acoes' },
+      entrada ? el('a', { class: 'pill primary', href: LAUNCHER }, 'Baixar o launcher') : null,
+      botao('Guardar a carta', fechar))));
+  janela.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
+  document.body.append(janela);
+  janela.showModal();
+  janela.scrollTop = 0;
+  try { localStorage.setItem(chaveCarta(a), '1'); } catch { /* sem armazenamento: o envelope aparece de novo */ }
+}
+
+// Envelope fechado no topo do perfil, enquanto a carta não for aberta.
+function correio(forms) {
+  return forms.filter(f => f.application?.status === 'approved' && !jaLeu(f.application)).map(f =>
+    el('button', { type: 'button', class: 'envelope', onclick: () => abrirCarta(f, f.application) },
+      el('span', { class: 'envelope-aba', 'aria-hidden': 'true' }), selo(),
+      el('span', { class: 'envelope-texto' }, el('strong', {}, 'Chegou uma carta para você'), el('span', {}, `Sobre a sua inscrição em "${f.label}". Toque para abrir.`))));
+}
+
 function linhaInscricao(f) {
   const a = f.application;
   return el('li', { class: 'linha' },
     el('div', {}, el('h3', {}, f.label), el('p', { class: 'fraco' }, f.state === 'preenchendo' ? `${a.protocol}, ${a.statusLabel}` : `${a.protocol}, ${a.statusLabel.toLowerCase()}, enviada em ${data(a.sentAt)}`)),
-    a.status === 'redo' && f.state === 'aberto' ? botao('Refazer', () => preencher(f), 'primary') : el('span'),
+    a.status === 'redo' && f.state === 'aberto' ? botao('Refazer', () => preencher(f), 'primary')
+      : a.status === 'approved' ? botao('Ver a carta', () => abrirCarta(f, a)) : el('span'),
     trilha(a),
     a.note ? el('p', { class: 'nota' }, a.note) : null);
 }
@@ -395,6 +437,7 @@ function painel() {
   const enviadas = conta.forms.filter(f => f.application);
   mostrar(
     cabecalho(),
+    ...correio(enviadas),
     el('h2', { id: 'inscricoes' }, 'Minhas inscrições'),
     enviadas.length ? el('ul', { class: 'lista' }, ...enviadas.map(linhaInscricao)) : el('p', { class: 'fraco' }, 'Você ainda não enviou nenhuma. Escolha um formulário abaixo.'),
     el('h2', { id: 'formularios' }, 'Formulários'),
@@ -419,7 +462,10 @@ async function carregar() {
     const alvo = location.hash.slice(1);
     if (alvo) {
       history.replaceState(null, '', location.pathname);
-      if (alvo === 'insignias' && conta.admin) await telaInsignias(); else document.getElementById(alvo)?.scrollIntoView();
+      if (alvo === 'insignias' && conta.admin) await telaInsignias();
+      // Só para a equipe conferir o visual, sem precisar de uma inscrição aprovada.
+      else if (alvo === 'carta' && conta.admin) abrirCarta({ type: 'allowlist', label: 'Allowlist' }, { protocol: 'INC-000000' });
+      else document.getElementById(alvo)?.scrollIntoView();
     }
   }
   catch (e) {
