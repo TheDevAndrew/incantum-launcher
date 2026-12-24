@@ -78,6 +78,15 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 .pill.inscrever[hidden]{display:none}
 .pill.logado{border-color:#ff8fb766;padding:5px 14px 5px 5px;color:var(--silver);max-width:220px}
 .pill.logado img{border-radius:50%;flex:none}
+.pill.logado{cursor:pointer;list-style:none}
+.pill.logado::-webkit-details-marker{display:none}
+/* o menu da conta nao herda o visual das perguntas frequentes (details/summary) */
+details.conta-menu,details.conta-menu:hover,details.conta-menu[open]{position:relative;display:block;border:0;background:none}
+details.conta-menu:before,details.conta-menu summary.pill:after{content:none}
+.conta-menu nav{position:absolute;right:0;top:48px;min-width:200px;padding:8px;display:grid;background:#150e1d;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px #000a;z-index:30}
+.conta-menu nav a,.conta-menu nav button{padding:10px 12px;border:0;border-radius:8px;background:none;color:var(--silver);font:500 15px var(--sans);text-align:left;text-decoration:none;cursor:pointer}
+.conta-menu nav a:hover,.conta-menu nav button:hover{background:#ff8fb71f;color:var(--rose-hi)}
+@media(prefers-reduced-motion:no-preference){.conta-menu nav{animation:rise .25s ease-out}}
 .pill.logado span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:520px){.pill.logado{padding:4px}.pill.logado span{display:none}}
 @media(max-width:700px){.pill.discord{display:none!important}}
@@ -661,14 +670,23 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
 <script>/* logado: o botao vira a foto da pessoa; deslogado: aparece quando as inscricoes respondem */
 (function(){
   var botao=document.getElementById('inscrever');
+  function no(tag,texto){var e=document.createElement(tag);if(texto)e.textContent=texto;return e}
+  function menuDaConta(u){
+    var menu=no('details'),topo=no('summary'),foto=no('img'),nome=no('span',u.name),itens=no('nav'),sair=no('button','Sair');
+    menu.className='conta-menu';topo.className='pill logado';topo.setAttribute('aria-label','Minha conta: '+u.name);
+    foto.src=u.avatar;foto.alt='';foto.width=28;foto.height=28;topo.append(foto,nome);
+    [['Meu perfil','conta/#perfil'],['Minhas inscrições','conta/#inscricoes']].forEach(function(i){var a=no('a',i[0]);a.href=i[1];itens.append(a)});
+    sair.type='button';
+    sair.addEventListener('click',function(){
+      fetch('/conta/api/sair',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(){location.reload()});
+    });
+    itens.append(sair);menu.append(topo,itens);botao.replaceWith(menu);
+    document.addEventListener('click',function(e){if(menu.open&&!menu.contains(e.target))menu.open=false});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')menu.open=false});
+  }
   function ler(rota){return fetch(rota,{cache:'no-store'}).then(function(r){return r.json()})}
   ler('/conta/api/quem').then(function(d){
-    if(d.user){
-      var foto=document.createElement('img'),nome=document.createElement('span');
-      foto.src=d.user.avatar;foto.alt='';foto.width=28;foto.height=28;nome.textContent=d.user.name;
-      botao.textContent='';botao.append(foto,nome);botao.classList.add('logado');
-      botao.setAttribute('aria-label','Minha conta: '+d.user.name);botao.hidden=false;return;
-    }
+    if(d.user){menuDaConta(d.user);return;}
     return ler('/conta/api/pronto').then(function(p){if(p.pronto)botao.hidden=false});
   }).catch(function(){});
 })();

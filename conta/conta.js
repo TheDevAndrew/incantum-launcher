@@ -57,6 +57,20 @@ function respostasIniciais(form) {
   });
 }
 
+// Dois cliques: o primeiro pede confirmação, para ninguém perder o texto sem querer.
+function botaoExcluirRascunho(form, depois) {
+  let armado = false, volta;
+  const b = botao('Excluir rascunho', () => {
+    if (!armado) {
+      armado = true; b.textContent = 'Confirmar exclusão'; b.classList.add('perigo');
+      volta = setTimeout(() => { armado = false; b.textContent = 'Excluir rascunho'; b.classList.remove('perigo'); }, 4000);
+      return;
+    }
+    clearTimeout(volta); apagarRascunho(form); depois();
+  }, 'discreto');
+  return b;
+}
+
 /* ---------- regras (as mesmas do bot, para avisar antes) ---------- */
 const visivel = (form, r, i) => { const d = form.meta[i]?.depends; return d === undefined || d === null || r[d]?.[0] === 'Sim'; };
 function problema(form, r, i) {
@@ -140,7 +154,8 @@ function preencher(form) {
         el('div', { class: 'barra', role: 'progressbar', 'aria-label': 'Andamento', 'aria-valuemin': 1, 'aria-valuemax': itens.length, 'aria-valuenow': atual + 1 },
           larguraDe((atual + 1) / itens.length)),
         el('ol', { class: 'etapas' }, ...itens.map(([nome, ir], i) => el('li', {},
-          el('button', { type: 'button', class: i === atual ? 'atual' : i < alcancada ? 'feita' : '', disabled: i > alcancada, 'aria-current': i === atual ? 'step' : undefined, onclick: ir }, nome))))),
+          el('button', { type: 'button', class: i === atual ? 'atual' : i < alcancada ? 'feita' : '', disabled: i > alcancada, 'aria-current': i === atual ? 'step' : undefined, onclick: ir }, nome)))),
+        botaoExcluirRascunho(form, carregar)),
       el('section', { class: 'papel' }, ...conteudo));
   }
 
@@ -194,7 +209,7 @@ function preencher(form) {
         const respostas = r.map((v, i) => (!visivel(form, r, i) ? '' : v));
         const { protocol } = await api('enviar', { type: form.type, version: form.version, answers: respostas, ...(codigo ? { code: codigo } : {}) });
         apagarRascunho(form);
-        mostrar(el('h1', {}, 'Inscrição enviada'), el('p', { class: 'protocolo' }, protocol),
+        mostrar(estouro(), el('h1', {}, 'Inscrição enviada'), el('p', { class: 'protocolo' }, protocol),
           el('p', {}, 'Guarde esse protocolo. A equipe vai analisar e o resultado aparece no seu perfil; o bot também avisa no Discord.'),
           el('div', { class: 'acoes' }, botao('Ver meu perfil', carregar, 'primary')));
       } catch (e) {
@@ -218,6 +233,85 @@ function preencher(form) {
   }
 
   etapa(0);
+}
+
+/* ---------- insígnias ---------- */
+const SIMBOLOS = {
+  estrela: 'M12 3l2.700 5.600 6.100.800-4.500 4.200 1.200 6.100L12 16.700 6.500 19.700l1.200-6.100L3.200 9.400l6.100-.800z',
+  escudo: 'M12 3 4.500 6v5.500c0 4.800 3.200 7.800 7.500 9.500 4.300-1.700 7.500-4.700 7.500-9.500V6z',
+  livro: 'M12 6c-2-1.700-5-2-8-1v13c3-1 6-.700 8 1 2-1.700 5-2 8-1V5c-3-1-6-.700-8 1zm0 0v13',
+  frasco: 'M9 3h6M10 3v6L5 18a2 2 0 0 0 1.800 3h10.400A2 2 0 0 0 19 18l-5-9V3M7.500 15h9',
+  coroa: 'M4 18h16M4 18 3 7l5 4 4-6 4 6 5-4-1 11',
+  pena: 'M20 4C12 4 7 9 7 16v1c7 0 12-5 13-13zM4 21l9-9',
+  coracao: 'M12 20S4 15 4 9.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15 12 20 12 20z',
+  raio: 'M13 3 5 14h6l-1 7 8-11h-6z'
+};
+function desenho(caminho) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  const traco = document.createElementNS(ns, 'path');
+  traco.setAttribute('d', caminho);
+  svg.append(traco);
+  return svg;
+}
+const medalha = b => el('span', { class: 'medalha cor-' + b.color }, desenho(SIMBOLOS[b.icon] || SIMBOLOS.estrela));
+function insignia(b) {
+  return el('li', { tabindex: 0, 'aria-label': b.name + (b.description ? ': ' + b.description : '') },
+    medalha(b), el('span', { class: 'balao', 'aria-hidden': 'true' }, el('strong', {}, b.name), b.description || ''));
+}
+function estouro() { return el('div', { class: 'estouro', 'aria-hidden': 'true' }, ...Array.from({ length: 14 }, () => el('i'))); }
+
+async function telaInsignias(dados, aviso) {
+  try { dados ||= await api('insignias'); }
+  catch (e) { return mostrar(el('h1', {}, 'Insígnias'), el('p', { class: 'erro' }, e.message), el('div', { class: 'acoes' }, botao('Voltar ao perfil', carregar))); }
+  const agir = async corpo => {
+    const rolagem = window.scrollY;
+    try { await telaInsignias(await api('insignias', corpo)); }
+    catch (e) { await telaInsignias(dados, e.message); }
+    window.scrollTo(0, rolagem);
+  };
+  const seletor = (rotulo, opcoes, props = {}) => el('label', { class: 'mini' }, rotulo, el('select', props, ...opcoes.map(([v, t]) => el('option', { value: v }, t))));
+  const insigniaEscolhida = seletor('Insígnia', dados.catalogo.map(c => [c.id, c.name]), { id: 'qual' });
+  const porId = el('input', { type: 'text', id: 'porid', inputmode: 'numeric', maxlength: 22, placeholder: 'Ex.: 123456789012345678' });
+  const busca = el('input', { type: 'text', 'aria-label': 'Procurar pessoa', placeholder: 'Procurar por nome' });
+  const lista = el('ul', { class: 'lista' });
+  const desenhar = () => {
+    const termo = busca.value.trim().toLowerCase();
+    lista.replaceChildren(...dados.pessoas.filter(p => !termo || (p.name + ' ' + p.username).toLowerCase().includes(termo)).slice(0, 50).map(p =>
+      el('li', { class: 'linha' },
+        el('div', { class: 'pessoa' }, el('img', { src: p.avatar, alt: '', width: 40, height: 40 }), el('div', {}, el('h3', {}, p.name), el('p', { class: 'fraco' }, '@' + p.username))),
+        botao('Dar insígnia', () => agir({ acao: 'dar', pessoa: p.id, insignia: insigniaEscolhida.querySelector('select').value }), 'primary'),
+        el('div', { class: 'dadas' }, ...p.insignias.map(id => dados.catalogo.find(c => c.id === id)).filter(Boolean).map(c =>
+          el('button', { type: 'button', class: 'ficha', title: 'Tirar ' + c.name, onclick: () => agir({ acao: 'tirar', pessoa: p.id, insignia: c.id }) }, medalha(c), c.name, el('b', {}, '×')))))));
+  };
+  busca.addEventListener('input', desenhar);
+  desenhar();
+
+  const nome = el('input', { type: 'text', id: 'nome', maxlength: 30 });
+  const descricao = el('input', { type: 'text', id: 'descricao', maxlength: 120 });
+  const simbolo = seletor('Símbolo', dados.icones.map(i => [i, i[0].toUpperCase() + i.slice(1)]));
+  const cor = seletor('Cor', dados.cores.map(c => [c, c[0].toUpperCase() + c.slice(1)]));
+
+  mostrar(
+    el('h1', {}, 'Insígnias'),
+    el('p', { class: 'fraco' }, 'Escolha a insígnia e clique em "Dar insígnia" na pessoa. Para tirar, clique na insígnia dela.'),
+    aviso ? el('p', { class: 'erro', role: 'alert' }, aviso) : null,
+    el('div', { class: 'campo' }, insigniaEscolhida),
+    el('h2', {}, 'Pessoas que já entraram no site'),
+    busca, dados.pessoas.length ? lista : el('p', { class: 'fraco' }, 'Ninguém entrou ainda.'),
+    el('div', { class: 'campo' }, el('label', { class: 'mini', for: 'porid' }, 'Ou dê pelo ID do Discord, para quem ainda não entrou'), porId,
+      el('div', { class: 'acoes' }, botao('Dar insígnia a este ID', () => agir({ acao: 'dar', pessoa: porId.value.trim(), insignia: insigniaEscolhida.querySelector('select').value })))),
+    el('h2', {}, 'Criar uma insígnia'),
+    el('div', { class: 'campo' }, el('label', { class: 'mini', for: 'nome' }, 'Nome'), nome, el('label', { class: 'mini', for: 'descricao' }, 'Descrição'), descricao,
+      el('div', { class: 'duas' }, simbolo, cor),
+      el('div', { class: 'acoes' }, botao('Criar insígnia', () => agir({ acao: 'criar', name: nome.value, description: descricao.value, icon: simbolo.querySelector('select').value, color: cor.querySelector('select').value }), 'primary'))),
+    el('h2', {}, 'Todas as insígnias'),
+    el('ul', { class: 'lista' }, ...dados.catalogo.map(c => el('li', { class: 'linha' },
+      el('div', { class: 'pessoa' }, medalha(c), el('div', {}, el('h3', {}, c.name), el('p', { class: 'fraco' }, c.description))),
+      (() => { let armado = false; const b = botao('Apagar', () => { if (armado) return agir({ acao: 'apagar', insignia: c.id }); armado = true; b.textContent = 'Confirmar: apagar de todos'; b.classList.add('perigo'); }, 'discreto'); return b; })()))),
+    el('div', { class: 'acoes' }, botao('Voltar ao perfil', carregar))
+  );
 }
 
 /* ---------- perfil ---------- */
@@ -269,7 +363,8 @@ function cartaoFormulario(f) {
   return el('li', { class: ['cartao', f.type === 'allowlist' ? 'destaque' : '', aberto ? '' : 'fechado'].join(' ').trim() },
     el('div', { class: 'selo-form', 'data-tipo': f.type }, icone(f.type)),
     el('div', { class: 'cartao-texto' }, el('h3', {}, f.label), el('p', {}, FORMULARIOS[f.type]?.[0] || ''), el('p', { class: 'fraco' }, situacao)),
-    aberto ? botao(lerRascunho(f) ? 'Continuar rascunho' : 'Inscrever-se', () => preencher(f), 'primary') : null);
+    aberto ? el('div', { class: 'cartao-acoes' }, botao(lerRascunho(f) ? 'Continuar rascunho' : 'Inscrever-se', () => preencher(f), 'primary'),
+      lerRascunho(f) ? botaoExcluirRascunho(f, painel) : null) : null);
 }
 
 function cabecalho() {
@@ -277,13 +372,16 @@ function cabecalho() {
   return el('section', { class: 'perfil', id: 'perfil' },
     el('div', { class: 'foto' }, el('img', { src: u.avatar, alt: '', width: 96, height: 96 })),
     el('div', {}, el('h1', {}, u.name), el('p', { class: 'fraco' }, '@' + u.username),
-      el('p', { class: 'insignias' }, el('i'), el('i'), el('i'), 'Insígnias em breve')));
+      conta.insignias?.length
+        ? el('ul', { class: 'insignias', 'aria-label': 'Insígnias' }, ...conta.insignias.map(insignia))
+        : el('p', { class: 'fraco' }, 'Você ainda não tem insígnias.')));
 }
 
 function painel() {
   document.getElementById('menu').hidden = false;
   document.getElementById('menu-foto').src = conta.user.avatar;
   document.getElementById('menu-nome').textContent = conta.user.name;
+  document.getElementById('menu-insignias').hidden = !conta.admin;
   if (!conta.disponivel) {
     return mostrar(cabecalho(), el('h2', {}, 'Inscrições fora do ar'),
       el('p', {}, 'Não conseguimos falar com o sistema de inscrições agora. Seus rascunhos continuam salvos.'),
@@ -311,16 +409,29 @@ function entrada(mensagem) {
     el('p', {}, 'Entre com o Discord para preencher os formulários e acompanhar o resultado.'),
     mensagem ? el('p', { class: 'erro', role: 'alert' }, mensagem) : null,
     el('a', { class: 'pill primary', href: '/conta/auth/entrar' }, 'Entrar com Discord'),
-    el('p', { class: 'fraco' }, 'Usamos só seu nome, foto e identificador do Discord.')));
+    el('p', { class: 'fraco' }, 'Usamos seu nome, foto e identificador do Discord e conferimos seus cargos no nosso servidor.')));
 }
 
 async function carregar() {
-  try { conta = await api('eu'); painel(); }
+  try {
+    conta = await api('eu'); painel();
+    // Atalhos vindos do menu da página inicial.
+    const alvo = location.hash.slice(1);
+    if (alvo) {
+      history.replaceState(null, '', location.pathname);
+      if (alvo === 'insignias' && conta.admin) await telaInsignias(); else document.getElementById(alvo)?.scrollIntoView();
+    }
+  }
   catch (e) {
     if (e.status === 401) return entrada(new URLSearchParams(location.search).has('erro') ? 'O login não funcionou. Tente de novo.' : '');
     mostrar(el('h1', {}, 'Não foi possível abrir sua conta'), el('p', {}, e.message), el('div', { class: 'acoes' }, botao('Tentar de novo', carregar, 'primary')));
   }
 }
+
+// Fecha o menu ao clicar fora ou apertar Esc.
+const menu = document.getElementById('menu');
+document.addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') menu.open = false; });
 
 document.getElementById('sair').addEventListener('click', async () => {
   try { await api('sair', {}); } catch { /* a sessão expira sozinha */ }
@@ -328,6 +439,10 @@ document.getElementById('sair').addEventListener('click', async () => {
 });
 document.querySelector('#menu nav').addEventListener('click', e => {
   document.getElementById('menu').open = false;
-  if (e.target.tagName === 'A' && conta) { e.preventDefault(); const alvo = e.target.hash.slice(1); carregar().then(() => document.getElementById(alvo)?.scrollIntoView()); }
+  if (e.target.tagName === 'A' && conta) {
+    e.preventDefault();
+    const alvo = e.target.hash.slice(1);
+    if (alvo === 'insignias') telaInsignias(); else carregar().then(() => document.getElementById(alvo)?.scrollIntoView());
+  }
 });
 carregar();
