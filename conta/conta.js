@@ -73,7 +73,7 @@ function botaoExcluirRascunho(form, depois) {
 }
 
 /* ---------- regras (as mesmas do bot, para avisar antes) ---------- */
-const visivel = (form, r, i) => { const d = form.meta[i]?.depends; return d === undefined || d === null || r[d]?.[0] === 'Sim'; };
+const visivel = (form, r, i) => { const d = form.meta[i]?.depends; return d === undefined || d === null || r[d]?.[0] === (form.meta[i].when || 'Sim'); };
 function problema(form, r, i) {
   const regra = form.meta[i] || {};
   const v = r[i];
@@ -95,7 +95,7 @@ function problema(form, r, i) {
 const principais = form => [...form.questions.keys()].filter(i => form.meta[i]?.depends == null);
 const complementos = (form, i) => [...form.questions.keys()].filter(k => form.meta[k]?.depends === i);
 const enunciado = (form, i) => {
-  const t = String(form.meta[i]?.label || form.questions[i]).replace(/^\d{2}\.\s*/, '').replace(/\s*\(se respondeu Sim na pergunta \d+\)/i, '');
+  const t = String(form.meta[i]?.label || form.questions[i]).replace(/^\d{2}\.\s*/, '').replace(/\s*\(se respondeu (?:Sim|Não) na pergunta \d+\)/i, '');
   return form.meta[i]?.depends == null ? t : t.replace(/[.:]?$/, ':');
 };
 
