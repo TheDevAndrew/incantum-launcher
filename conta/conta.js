@@ -83,6 +83,7 @@ function campo(form, r, i, mudou) {
   const regra = form.meta[i] || {};
   const id = 'q' + i;
   const erro = el('p', { class: 'erro', id: id + '-erro', role: 'alert', hidden: true });
+  const numero = el('span', { class: 'numero', 'aria-hidden': 'true' }, String(i + 1));
   const opcional = regra.optional && regra.depends == null ? ' (opcional)' : '';
   let caixa;
   if (['single', 'multi', 'consent'].includes(regra.kind)) {
@@ -98,7 +99,7 @@ function campo(form, r, i, mudou) {
         mudou(true);
       }
     }), o)));
-    caixa = el('fieldset', { class: 'campo' }, el('legend', {}, enunciado(form, i) + opcional), grupo, erro);
+    caixa = el('fieldset', { class: 'campo' }, el('legend', {}, numero, el('span', {}, enunciado(form, i) + opcional)), grupo, erro);
   } else {
     const longa = !['short', 'age', 'email'].includes(regra.kind);
     const contador = el('div', { class: 'contador' });
@@ -110,7 +111,7 @@ function campo(form, r, i, mudou) {
     });
     entrada.value = r[i];
     contar();
-    caixa = el('div', { class: 'campo' }, el('label', { class: 'pergunta', for: id }, enunciado(form, i) + opcional), entrada, contador, erro);
+    caixa = el('div', { class: 'campo' }, el('label', { class: 'pergunta', for: id }, numero, el('span', {}, enunciado(form, i) + opcional)), entrada, contador, erro);
   }
   caixa.dataset.i = i;
   return caixa;
@@ -125,6 +126,23 @@ function preencher(form) {
   const etapas = [];
   for (let i = 0; i < form.questions.length; i += POR_ETAPA) etapas.push([...form.questions.keys()].slice(i, i + POR_ETAPA));
   let codigo = '';
+  let alcancada = 0;
+
+  // Trilho das etapas: mostra onde a pessoa está e deixa voltar ao que já preencheu.
+  function folha(atual, ...conteudo) {
+    alcancada = Math.max(alcancada, atual);
+    const itens = [...etapas.map((e, i) => [`Perguntas ${e[0] + 1} a ${e.at(-1) + 1}`, () => etapa(i)]), ['Releitura', releitura]];
+    return el('div', { class: 'folha' },
+      el('aside', {},
+        el('div', { class: 'selo-form', 'data-tipo': form.type }, icone(form.type)),
+        el('h1', {}, form.label),
+        el('p', { class: 'fraco' }, 'Seu rascunho fica salvo neste aparelho.'),
+        el('div', { class: 'barra', role: 'progressbar', 'aria-label': 'Andamento', 'aria-valuemin': 1, 'aria-valuemax': itens.length, 'aria-valuenow': atual + 1 },
+          larguraDe((atual + 1) / itens.length)),
+        el('ol', { class: 'etapas' }, ...itens.map(([nome, ir], i) => el('li', {},
+          el('button', { type: 'button', class: i === atual ? 'atual' : i < alcancada ? 'feita' : '', disabled: i > alcancada, 'aria-current': i === atual ? 'step' : undefined, onclick: ir }, nome))))),
+      el('section', { class: 'papel' }, ...conteudo));
+  }
 
   function etapa(n, voltarPara) {
     const corpo = el('div');
@@ -153,18 +171,15 @@ function preencher(form) {
       if (voltarPara || n === etapas.length - 1) releitura(); else etapa(n + 1);
     }
 
-    mostrar(
-      el('h1', {}, form.label),
-      el('p', { class: 'fraco' }, `Etapa ${n + 1} de ${etapas.length}. Seu rascunho fica salvo neste aparelho.`),
-      el('div', { class: 'barra', role: 'progressbar', 'aria-valuemin': 1, 'aria-valuemax': etapas.length, 'aria-valuenow': n + 1 },
-        larguraDe((n + 1) / etapas.length)),
+    mostrar(folha(n,
+      el('p', { class: 'fraco' }, `Etapa ${n + 1} de ${etapas.length}, perguntas ${etapas[n][0] + 1} a ${etapas[n].at(-1) + 1} de ${form.questions.length}`),
       n === 0 && form.terms ? el('p', { class: 'termos' }, form.terms.replaceAll('**', '')) : null,
       n === 0 && form.application?.status === 'redo' && form.application.note ? el('p', { class: 'nota' }, 'Orientações da equipe: ' + form.application.note) : null,
       corpo,
-      el('div', { class: 'acoes' },
+      el('div', { class: 'acoes fixa' },
         botao(n === 0 ? 'Sair do formulário' : 'Voltar', () => (n === 0 ? carregar() : etapa(n - 1))),
         botao(voltarPara ? 'Voltar para a releitura' : 'Continuar', avancar, 'primary'))
-    );
+    ));
   }
 
   function releitura() {
@@ -188,18 +203,18 @@ function preencher(form) {
         enviar.disabled = false; enviar.textContent = 'Enviar inscrição';
       }
     }, 'primary');
-    mostrar(
-      el('h1', {}, 'Releia antes de enviar'),
-      el('p', { class: 'fraco' }, form.label),
-      el('dl', { class: 'releitura' }, ...[...form.questions.keys()].filter(i => visivel(form, r, i)).flatMap(i => [
-        el('dt', {}, enunciado(form, i)),
-        el('dd', {}, (Array.isArray(r[i]) ? r[i].join(', ') : r[i].trim()) || 'Sem resposta', ' ',
-          botao('Editar', () => etapa(Math.floor(i / POR_ETAPA), true)))
-      ])),
+    mostrar(folha(etapas.length,
+      el('h2', { class: 'titulo' }, 'Releia antes de enviar'),
+      ...etapas.map((e, n) => el('div', { class: 'grupo' },
+        el('div', { class: 'grupo-topo' }, el('h3', {}, `Perguntas ${e[0] + 1} a ${e.at(-1) + 1}`), botao('Editar', () => etapa(n, true))),
+        el('dl', { class: 'releitura' }, ...e.filter(i => visivel(form, r, i)).flatMap(i => [
+          el('dt', {}, `${i + 1}. ${enunciado(form, i)}`),
+          el('dd', {}, (Array.isArray(r[i]) ? r[i].join(', ') : r[i].trim()) || 'Sem resposta')
+        ])))),
       form.type === 'allowlist' ? el('div', { class: 'campo' }, el('label', { class: 'pergunta', for: 'codigo' }, 'Código preferencial (opcional)'), campoCodigo) : null,
       erro,
-      el('div', { class: 'acoes' }, botao('Voltar', () => etapa(etapas.length - 1)), enviar)
-    );
+      el('div', { class: 'acoes fixa' }, botao('Voltar', () => etapa(etapas.length - 1)), enviar)
+    ));
   }
 
   etapa(0);
@@ -225,7 +240,23 @@ function linhaInscricao(f) {
     trilha(a),
     a.note ? el('p', { class: 'nota' }, a.note) : null);
 }
-function linhaFormulario(f) {
+const FORMULARIOS = {
+  allowlist: ['Para entrar no servidor e jogar com o seu personagem.', 'M14.5 4.5 19.500 9.500M4 20l1-5L15.500 4.500a2.100 2.100 0 0 1 3 0l1 1a2.100 2.100 0 0 1 0 3L9 19z'],
+  professor: ['Para dar aulas e formar alunos em Hogwarts.', 'M12 6c-2-1.700-5-2-8-1v13c3-1 6-.700 8 1 2-1.700 5-2 8-1V5c-3-1-6-.700-8 1zm0 0v13'],
+  staff: ['Para moderar e cuidar da comunidade.', 'M12 3 4.500 6v5.500c0 4.800 3.200 7.800 7.500 9.500 4.300-1.700 7.500-4.700 7.500-9.500V6zM9 12l2.200 2.200L15.500 10'],
+  criativo: ['Para criar histórias, eventos e mistérios.', 'M12 3c.600 5 3.800 8.200 9 9-5.200.800-8.400 4-9 9-.600-5-3.800-8.200-9-9 5.200-.800 8.400-4 9-9z'],
+  beta: ['Para testar o servidor antes de todo mundo.', 'M9 3h6M10 3v6L5 18a2 2 0 0 0 1.800 3h10.400A2 2 0 0 0 19 18l-5-9V3M7.500 15h9']
+};
+function icone(tipo) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+  const traco = document.createElementNS(ns, 'path');
+  traco.setAttribute('d', (FORMULARIOS[tipo] || FORMULARIOS.criativo)[1]);
+  svg.append(traco);
+  return svg;
+}
+function cartaoFormulario(f) {
   const situacao = {
     aberto: `${f.questions.length} perguntas`,
     pausado: 'Inscrições pausadas pela equipe',
@@ -234,8 +265,11 @@ function linhaFormulario(f) {
     aprovado: 'Você já foi aprovado',
     espera: `Você pode tentar de novo em ${data(f.retryAt)}`
   }[f.state];
-  return el('li', { class: 'linha' }, el('div', {}, el('h3', {}, f.label), el('p', { class: 'fraco' }, situacao)),
-    f.state === 'aberto' ? botao(lerRascunho(f) ? 'Continuar rascunho' : 'Inscrever-se', () => preencher(f), 'primary') : el('span'));
+  const aberto = f.state === 'aberto';
+  return el('li', { class: ['cartao', f.type === 'allowlist' ? 'destaque' : '', aberto ? '' : 'fechado'].join(' ').trim() },
+    el('div', { class: 'selo-form', 'data-tipo': f.type }, icone(f.type)),
+    el('div', { class: 'cartao-texto' }, el('h3', {}, f.label), el('p', {}, FORMULARIOS[f.type]?.[0] || ''), el('p', { class: 'fraco' }, situacao)),
+    aberto ? botao(lerRascunho(f) ? 'Continuar rascunho' : 'Inscrever-se', () => preencher(f), 'primary') : null);
 }
 
 function cabecalho() {
@@ -266,7 +300,7 @@ function painel() {
     el('h2', { id: 'inscricoes' }, 'Minhas inscrições'),
     enviadas.length ? el('ul', { class: 'lista' }, ...enviadas.map(linhaInscricao)) : el('p', { class: 'fraco' }, 'Você ainda não enviou nenhuma. Escolha um formulário abaixo.'),
     el('h2', {}, 'Formulários'),
-    el('ul', { class: 'lista' }, ...conta.forms.map(linhaFormulario))
+    el('ul', { class: 'cartoes' }, ...conta.forms.filter(f => f.state !== 'oculto').map(cartaoFormulario))
   );
 }
 

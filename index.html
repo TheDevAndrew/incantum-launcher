@@ -76,6 +76,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 }
 .pill.inscrever{border-color:var(--rose);color:var(--rose-hi)}
 .pill.inscrever[hidden]{display:none}
+.pill.logado{border-color:#ff8fb766;padding:5px 14px 5px 5px;color:var(--silver);max-width:220px}
+.pill.logado img{border-radius:50%;flex:none}
+.pill.logado span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:520px){.pill.logado{padding:4px}.pill.logado span{display:none}}
 @media(max-width:700px){.pill.discord{display:none!important}}
 @media(max-width:520px){.brand span{display:none}.top .wrap{gap:10px}}
 
@@ -654,8 +658,20 @@ footer .links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:4px}
   setInterval(function () { i = (i + 1) % (steps.length + 1); if (i < steps.length) set(steps[i]); }, 1700);
 })();
 </script>
-<script>/* o botao so aparece quando o sistema de inscricoes responde */
-fetch('/conta/api/pronto').then(function(r){return r.json()}).then(function(d){if(d.pronto)document.getElementById('inscrever').hidden=false}).catch(function(){});
+<script>/* logado: o botao vira a foto da pessoa; deslogado: aparece quando as inscricoes respondem */
+(function(){
+  var botao=document.getElementById('inscrever');
+  function ler(rota){return fetch(rota,{cache:'no-store'}).then(function(r){return r.json()})}
+  ler('/conta/api/quem').then(function(d){
+    if(d.user){
+      var foto=document.createElement('img'),nome=document.createElement('span');
+      foto.src=d.user.avatar;foto.alt='';foto.width=28;foto.height=28;nome.textContent=d.user.name;
+      botao.textContent='';botao.append(foto,nome);botao.classList.add('logado');
+      botao.setAttribute('aria-label','Minha conta: '+d.user.name);botao.hidden=false;return;
+    }
+    return ler('/conta/api/pronto').then(function(p){if(p.pronto)botao.hidden=false});
+  }).catch(function(){});
+})();
 </script>
 </body>
 </html>
