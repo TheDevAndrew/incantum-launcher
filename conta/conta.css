@@ -75,8 +75,6 @@ main:focus,main:focus-visible{outline:0}
 .cartao.destaque .cartao-texto{flex:1;min-width:220px}
 .cartao.destaque h3{font-size:24px}
 .cartao.destaque .pill{margin:0;min-height:48px;padding:12px 26px}
-.selo-form{display:grid;place-items:center;width:50px;height:50px;flex:none;border-radius:14px;color:var(--rose);background:#ff8fb71a;border:1px solid #ff8fb74d}
-.selo-form svg{width:26px;height:26px}
 @media(max-width:760px){.cartoes{grid-template-columns:1fr}}
 
 main:has(.folha){width:min(1060px,100% - 32px)}
@@ -165,7 +163,6 @@ select{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:1
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 /* efeitos */
 .cartao{position:relative}
-.selo-form svg{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
 .cartao:not(.fechado):hover .selo-form svg{transform:rotate(-12deg) scale(1.18)}
 .estouro{position:relative;height:0}
 .estouro i{position:absolute;left:90px;top:40px;width:14px;height:14px;opacity:0;background:var(--rose-hi);-webkit-mask:var(--spark) center/contain no-repeat;mask:var(--spark) center/contain no-repeat}
@@ -204,15 +201,8 @@ select{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:1
 .aviso-fechar{border:0;background:none;color:var(--mist);font-size:22px;line-height:1;padding:10px 12px;cursor:pointer}
 .alerta{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;border:2px solid var(--line);color:var(--mist);font:800 19px/1 var(--sans)}
 .nova .alerta,.aviso .alerta{border-color:var(--rose);background:var(--rose);color:#2a0a1b}
-/* selo de cera rosado */
+/* selo de cera */
 .lacre{width:64px;height:64px;flex:none;filter:drop-shadow(0 4px 6px #0007)}
-.selo-cera{fill:#d9608f}
-.selo-anel{fill:#c94c7e;stroke:#f2a3c0;stroke-width:2}
-.selo-escudo{fill:#b83c6f;stroke:#ffd0e0;stroke-width:2;stroke-linejoin:round}
-.selo-risco{fill:none;stroke:#ffd0e0;stroke-width:1.4}
-.selo-centro{fill:#d9608f;stroke:#ffd0e0;stroke-width:1.6}
-.selo-letra{fill:#fff0f5;font:700 20px Cinzel,serif}
-.selo-estrela{fill:#ffd0e0}
 .carta-texto{position:relative}
 .carta-texto>.lacre{float:right;width:92px;height:92px;margin:-6px -6px 8px 12px;rotate:8deg}
 /* a entrega: envelope que abre */
@@ -230,12 +220,13 @@ select{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:1
 .env-papel i:last-child{width:52%}
 .env-bolso,.env-aba{left:0;width:100%;overflow:visible}
 .env-bolso{top:0;height:100%;z-index:2}
-.env-lado{fill:#ebcbd9;stroke:#c4899f;stroke-width:1}
-.env-base{fill:#f5dde7;stroke:#c4899f;stroke-width:1}
+.env:after{content:"";position:absolute;inset:0;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);z-index:2;border-radius:6px;box-shadow:inset 0 0 26px #7a2a3c59,inset 0 0 4px #6d2a3a80;pointer-events:none}
+.env-lado{fill:#e6c0c6;stroke:#a96b78;stroke-width:1}
+.env-base{fill:#efd2d3;stroke:#a96b78;stroke-width:1}
 .env-para{left:0;right:0;bottom:4%;z-index:2;text-align:center;color:#5c1a3c;font:700 clamp(15px,4vw,19px)/1.2 Cinzel,var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 14%}
 .env-para small{display:block;font:500 12px/1.3 var(--sans);color:#8a5a73}
 .env-aba{top:0;height:63.6%;z-index:3;transform-origin:top;filter:drop-shadow(0 5px 5px #5c1a3c40)}
-.env-tampa{fill:#f9e7ee;stroke:#c4899f;stroke-width:1;stroke-linejoin:round}
+.env-tampa{fill:#f1d6d6;stroke:#a96b78;stroke-width:1;stroke-linejoin:round}
 .env>.lacre{z-index:4;left:50%;top:55%;translate:-50% -50%;width:23%;height:auto;aspect-ratio:1}
 .cena-texto{display:grid;gap:4px;text-align:center;transition:opacity .3s}
 .cena-texto strong{font:700 22px Cinzel,var(--sans)}

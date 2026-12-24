@@ -339,41 +339,59 @@ const data = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '
 const chaveCarta = a => `incantum.carta:${a.protocol}:${a.status}`;
 const jaAbriu = a => { try { return localStorage.getItem(chaveCarta(a)) === '1'; } catch { return false; } };
 const marcarAberta = a => { try { localStorage.setItem(chaveCarta(a), '1'); } catch { /* sem armazenamento: continua como nova */ } };
-// Selo de cera com o brasão da casa: desenho próprio (escudo em quatro partes com um H).
-function selo() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const peca = (tag, attrs) => { const n = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
-  // Borda irregular, como cera derramada.
-  const borda = Array.from({ length: 36 }, (_, i) => {
-    const raio = 47 + [2, -1, 1.5, -2, 0, 2.5, -1.5, 1, -0.5][i % 9], ang = i * Math.PI / 18;
-    return (i ? 'L' : 'M') + (50 + raio * Math.cos(ang)).toFixed(1) + ' ' + (50 + raio * Math.sin(ang)).toFixed(1);
-  }).join('') + 'Z';
-  const H = peca('text', { x: 50, y: 57.5, 'text-anchor': 'middle', class: 'selo-letra' });
-  H.textContent = 'H';
-  const svg = peca('svg', { viewBox: '0 0 100 100', class: 'lacre', 'aria-hidden': 'true' });
-  svg.append(
-    peca('path', { d: borda, class: 'selo-cera' }),
-    peca('circle', { cx: 50, cy: 50, r: 36, class: 'selo-anel' }),
-    peca('path', { d: 'M28 27h44v24c0 13-9 21-22 27-13-6-22-14-22-27z', class: 'selo-escudo' }),
-    peca('path', { d: 'M50 27v51M28 49h44', class: 'selo-risco' }),
-    peca('circle', { cx: 50, cy: 50, r: 11.5, class: 'selo-centro' }),
-    H,
-    ...[[39, 38], [61, 38], [39, 62], [61, 62]].map(([x, y]) => peca('path', { d: `M${x} ${y - 5}q1 4 5 5q-4 1-5 5q-1-4-5-5q4-1 5-5z`, class: 'selo-estrela' })));
-  return svg;
+// Desenhos em SVG: cada um leva seus próprios degradês e filtros, com um número para não repetir o id.
+let desenhos = 0;
+function peca(tag, attrs, ...filhos) {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  n.append(...filhos);
+  return n;
 }
-// Partes do envelope em desenho, para as dobras ficarem nítidas em qualquer tamanho.
-function dobras(classe, altura, partes) {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  for (const [k, v] of Object.entries({ viewBox: `0 0 340 ${altura}`, preserveAspectRatio: 'none', class: classe })) svg.setAttribute(k, v);
-  for (const [d, cor] of partes) {
-    const p = document.createElementNS(ns, 'path');
-    p.setAttribute('d', d); p.setAttribute('class', cor); p.setAttribute('vector-effect', 'non-scaling-stroke');
-    svg.append(p);
-  }
-  return svg;
+const tons = (id, cores) => peca('radialGradient', { id, cx: '35%', cy: '28%', r: '80%' },
+  ...cores.map(([onde, cor]) => peca('stop', { offset: onde, 'stop-color': cor })));
+
+// Selo de cera com escudo e H (desenho próprio, no tom rosado).
+function selo() {
+  const n = ++desenhos, cera = `cera${n}`, fundo = `fundo${n}`;
+  // Borda de cera derramada: ondas suaves e desiguais.
+  const raios = [47, 45, 48.5, 46, 44.5, 47.5, 49, 45.5, 46.5, 48, 44, 46];
+  const ponto = i => { const r = raios[(i + 12) % 12], g = i * Math.PI / 6; return [50 + r * Math.cos(g), 50 + r * Math.sin(g)]; };
+  const meio = i => { const [a, b] = [ponto(i), ponto(i + 1)]; return `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`; };
+  const borda = 'M' + meio(-1) + Array.from({ length: 12 }, (_, i) => `Q${ponto(i).map(v => v.toFixed(1)).join(' ')} ${meio(i)}`).join('') + 'Z';
+  const escudo = 'M33 31q8 3 17-1q9 4 17 1v20c0 10-7 17-17 22c-10-5-17-12-17-22z';
+  const h = 'M40 41h8v3h-2v7h8v-7h-2v-3h8v3h-2v18h2v3h-8v-3h2v-8h-8v8h2v3h-8v-3h2V44h-2z';
+  return peca('svg', { viewBox: '0 0 100 100', class: 'lacre', 'aria-hidden': 'true' },
+    peca('defs', {},
+      tons(cera, [['0', '#f08ab2'], ['0.45', '#c43d75'], ['1', '#7d1844']]),
+      tons(fundo, [['0', '#b52f68'], ['1', '#8d1f50']])),
+    peca('path', { d: borda, fill: `url(#${cera})` }),
+    peca('circle', { cx: 50, cy: 50, r: 34.5, fill: 'none', stroke: '#6d123a', 'stroke-width': 2.5, transform: 'translate(.8 1)' }),
+    peca('circle', { cx: 50, cy: 50, r: 34.5, fill: `url(#${fundo})`, stroke: '#f6a8c6', 'stroke-width': 1.2 }),
+    peca('path', { d: escudo, fill: 'none', stroke: '#5e0e31', 'stroke-width': 3.4, transform: 'translate(1 1.3)' }),
+    peca('path', { d: escudo, fill: `url(#${cera})`, stroke: '#ffb6d0', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }),
+    peca('path', { d: h, fill: '#5e0e31', transform: 'translate(1 1.3)' }),
+    peca('path', { d: h, fill: '#ffd3e2' }),
+    peca('ellipse', { cx: 34, cy: 20, rx: 14, ry: 5, fill: '#fff', opacity: .28, transform: 'rotate(-32 34 20)' }));
 }
 const alerta = () => el('span', { class: 'alerta', 'aria-hidden': 'true' }, '!');
+
+// Partes do envelope em desenho, para as dobras ficarem nítidas em qualquer tamanho.
+function dobras(classe, altura, partes) {
+  const id = `papel${++desenhos}`;
+  // Manchas largas de papel velho mais um grão fino, só onde há papel.
+  const ruido = (freq, semente, forca, saida) => [
+    peca('feTurbulence', { type: 'fractalNoise', baseFrequency: freq, numOctaves: 3, seed: semente, result: 'r' + saida }),
+    peca('feColorMatrix', { in: 'r' + saida, values: `0 0 0 0 .38  0 0 0 0 .14  0 0 0 0 .18  ${forca} 0 0 0 ${-forca / 2.4}`, result: saida })];
+  const filtro = peca('filter', { id, x: '0', y: '0', width: '100%', height: '100%', 'color-interpolation-filters': 'sRGB' },
+    ...ruido('.014', 7, .42, 'manchas'), ...ruido('.8', 3, .38, 'grao'),
+    peca('feMerge', { result: 'textura' }, peca('feMergeNode', { in: 'manchas' }), peca('feMergeNode', { in: 'grao' })),
+    peca('feComposite', { in: 'textura', in2: 'SourceAlpha', operator: 'in', result: 'dentro' }),
+    peca('feMerge', {}, peca('feMergeNode', { in: 'SourceGraphic' }), peca('feMergeNode', { in: 'dentro' })));
+  return peca('svg', { viewBox: `0 0 340 ${altura}`, preserveAspectRatio: 'none', class: classe },
+    peca('defs', {}, filtro),
+    ...partes.map(([d, cor]) => peca('g', { filter: `url(#${id})` }, peca('path', { d, class: cor, 'vector-effect': 'non-scaling-stroke' }))));
+}
+
 // Fora dessas etapas é uma inscrição ainda sendo preenchida no Discord.
 const etapaDe = a => ETAPAS[a.status] || [a.statusLabel, 'Termine esta inscrição no Discord.'];
 
