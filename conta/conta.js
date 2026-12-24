@@ -91,14 +91,20 @@ function problema(form, r, i) {
   if (regra.kind === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) return 'Informe um e-mail completo, como nome@exemplo.com.';
   return '';
 }
-const enunciado = (form, i) => String(form.meta[i]?.label || form.questions[i]).replace(/^\d{2}\.\s*/, '').replace(/\s*\(se respondeu Sim na pergunta \d+\)/i, '');
+// Complemento (depends): abre dentro da pergunta que o pediu e não ganha número próprio.
+const principais = form => [...form.questions.keys()].filter(i => form.meta[i]?.depends == null);
+const complementos = (form, i) => [...form.questions.keys()].filter(k => form.meta[k]?.depends === i);
+const enunciado = (form, i) => {
+  const t = String(form.meta[i]?.label || form.questions[i]).replace(/^\d{2}\.\s*/, '').replace(/\s*\(se respondeu Sim na pergunta \d+\)/i, '');
+  return form.meta[i]?.depends == null ? t : t.replace(/[.:]?$/, ':');
+};
 
 /* ---------- campos ---------- */
 function campo(form, r, i, mudou) {
   const regra = form.meta[i] || {};
   const id = 'q' + i;
   const erro = el('p', { class: 'erro', id: id + '-erro', role: 'alert', hidden: true });
-  const numero = el('span', { class: 'numero', 'aria-hidden': 'true' }, String(i + 1));
+  const numero = regra.depends == null ? el('span', { class: 'numero', 'aria-hidden': 'true' }, String(principais(form).indexOf(i) + 1)) : null;
   const opcional = regra.optional && regra.depends == null ? ' (opcional)' : '';
   let caixa;
   if (['single', 'multi', 'consent'].includes(regra.kind)) {
@@ -129,6 +135,8 @@ function campo(form, r, i, mudou) {
     caixa = el('div', { class: 'campo' }, el('label', { class: 'pergunta', for: id }, numero, el('span', {}, enunciado(form, i) + opcional)), entrada, contador, erro);
   }
   caixa.dataset.i = i;
+  if (regra.depends != null) caixa.classList.add('complemento');
+  caixa.append(...complementos(form, i).filter(k => visivel(form, r, k)).map(k => campo(form, r, k, mudou)));
   return caixa;
 }
 
@@ -138,15 +146,18 @@ function larguraDe(parte) { const no = el('span'); no.style.width = parte * 100 
 /* ---------- formulário em etapas ---------- */
 function preencher(form) {
   const r = respostasIniciais(form);
+  const ordem = principais(form);
   const etapas = [];
-  for (let i = 0; i < form.questions.length; i += POR_ETAPA) etapas.push([...form.questions.keys()].slice(i, i + POR_ETAPA));
+  for (let i = 0; i < ordem.length; i += POR_ETAPA) etapas.push(ordem.slice(i, i + POR_ETAPA));
+  const faixa = e => { const [a, b] = [e[0], e.at(-1)].map(i => ordem.indexOf(i) + 1); return a === b ? `Pergunta ${a}` : `Perguntas ${a} a ${b}`; };
+  const comComplementos = e => e.flatMap(i => [i, ...complementos(form, i)]);
   let codigo = '';
   let alcancada = 0;
 
   // Trilho das etapas: mostra onde a pessoa está e deixa voltar ao que já preencheu.
   function folha(atual, ...conteudo) {
     alcancada = Math.max(alcancada, atual);
-    const itens = [...etapas.map((e, i) => [`Perguntas ${e[0] + 1} a ${e.at(-1) + 1}`, () => etapa(i)]), ['Releitura', releitura]];
+    const itens = [...etapas.map((e, i) => [faixa(e), () => etapa(i)]), ['Releitura', releitura]];
     return el('div', { class: 'folha' },
       el('aside', {},
         el('div', { class: 'selo-form', 'data-tipo': form.type }, icone(form.type)),
@@ -162,7 +173,7 @@ function preencher(form) {
 
   function etapa(n, voltarPara) {
     const corpo = el('div');
-    const desenhar = () => corpo.replaceChildren(...etapas[n].filter(i => visivel(form, r, i)).map(i => campo(form, r, i, refazer => {
+    const desenhar = () => corpo.replaceChildren(...etapas[n].map(i => campo(form, r, i, refazer => {
       gravarRascunho(form, r);
       if (refazer) {
         const foco = document.activeElement;
@@ -188,7 +199,7 @@ function preencher(form) {
     }
 
     mostrar(folha(n,
-      el('p', { class: 'fraco' }, `Etapa ${n + 1} de ${etapas.length}, perguntas ${etapas[n][0] + 1} a ${etapas[n].at(-1) + 1} de ${form.questions.length}`),
+      el('p', { class: 'fraco' }, `Etapa ${n + 1} de ${etapas.length}, ${faixa(etapas[n]).toLowerCase()} de ${ordem.length}`),
       n === 0 && form.terms ? el('p', { class: 'termos' }, form.terms.replaceAll('**', '')) : null,
       n === 0 && form.application?.status === 'redo' && form.application.note ? el('p', { class: 'nota' }, 'Orientações da equipe: ' + form.application.note) : null,
       corpo,
@@ -200,7 +211,7 @@ function preencher(form) {
 
   function releitura() {
     const pendente = [...form.questions.keys()].find(i => problema(form, r, i));
-    if (pendente !== undefined) return etapa(Math.floor(pendente / POR_ETAPA));
+    if (pendente !== undefined) return etapa(etapas.findIndex(e => comComplementos(e).includes(pendente)));
     const erro = el('p', { class: 'erro', role: 'alert', hidden: true });
     const campoCodigo = el('input', { type: 'text', id: 'codigo', maxlength: 32, autocomplete: 'off', oninput: e => { codigo = e.target.value.trim(); } });
     campoCodigo.value = codigo;
@@ -222,9 +233,9 @@ function preencher(form) {
     mostrar(folha(etapas.length,
       el('h2', { class: 'titulo' }, 'Releia antes de enviar'),
       ...etapas.map((e, n) => el('div', { class: 'grupo' },
-        el('div', { class: 'grupo-topo' }, el('h3', {}, `Perguntas ${e[0] + 1} a ${e.at(-1) + 1}`), botao('Editar', () => etapa(n, true))),
-        el('dl', { class: 'releitura' }, ...e.filter(i => visivel(form, r, i)).flatMap(i => [
-          el('dt', {}, `${i + 1}. ${enunciado(form, i)}`),
+        el('div', { class: 'grupo-topo' }, el('h3', {}, faixa(e)), botao('Editar', () => etapa(n, true))),
+        el('dl', { class: 'releitura' }, ...comComplementos(e).filter(i => visivel(form, r, i)).flatMap(i => [
+          el('dt', {}, (form.meta[i]?.depends == null ? `${ordem.indexOf(i) + 1}. ` : '') + enunciado(form, i)),
           el('dd', {}, (Array.isArray(r[i]) ? r[i].join(', ') : r[i].trim()) || 'Sem resposta')
         ])))),
       form.type === 'allowlist' ? el('div', { class: 'campo' }, el('label', { class: 'pergunta', for: 'codigo' }, 'Código preferencial (opcional)'), campoCodigo) : null,
@@ -501,7 +512,7 @@ function icone(tipo) {
 }
 function cartaoFormulario(f) {
   const situacao = {
-    aberto: `${f.questions.length} perguntas`,
+    aberto: `${principais(f).length} perguntas`,
     pausado: 'Inscrições pausadas pela equipe',
     enviado: 'Você já enviou esta inscrição',
     preenchendo: 'Termine esta inscrição no Discord',

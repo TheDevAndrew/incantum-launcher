@@ -97,6 +97,7 @@ main:has(.folha){width:min(1060px,100% - 32px)}
 .campo{margin:16px 0 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--card);min-width:0;transition:border-color .25s}
 .campo:focus-within{border-color:#ff8fb780}
 .campo.invalido{border-color:var(--bad)}
+.campo .complemento{clear:both;margin:16px 0 0;padding:16px 0 0;border-width:1px 0 0;border-radius:0;background:none}
 fieldset.campo legend{float:left;width:100%}
 fieldset.campo legend+*{clear:both}
 .campo label.pergunta,.campo legend{display:flex;align-items:flex-start;gap:12px;font-weight:600;padding:0;margin-bottom:14px}
