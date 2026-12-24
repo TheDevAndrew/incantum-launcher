@@ -397,7 +397,7 @@ function painel() {
     cabecalho(),
     el('h2', { id: 'inscricoes' }, 'Minhas inscrições'),
     enviadas.length ? el('ul', { class: 'lista' }, ...enviadas.map(linhaInscricao)) : el('p', { class: 'fraco' }, 'Você ainda não enviou nenhuma. Escolha um formulário abaixo.'),
-    el('h2', {}, 'Formulários'),
+    el('h2', { id: 'formularios' }, 'Formulários'),
     el('ul', { class: 'cartoes' }, ...conta.forms.filter(f => f.state !== 'oculto').map(cartaoFormulario))
   );
 }
