@@ -581,6 +581,26 @@ async function carregar() {
   }
 }
 
+// Efeitos da página inicial: a poeira acompanha o mouse e o cartão sob ele se inclina.
+const poeira = el('div', { class: 'poeira', 'aria-hidden': 'true' }, ...Array.from({ length: 8 }, () => el('i')));
+document.body.append(poeira);
+if (matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+  let inclinado;
+  const soltar = () => { inclinado?.classList.remove('tilt'); inclinado = null; };
+  document.addEventListener('pointermove', e => {
+    poeira.style.setProperty('--px', (e.clientX / innerWidth - .5).toFixed(3));
+    poeira.style.setProperty('--py', (e.clientY / innerHeight - .5).toFixed(3));
+    const cartao = e.target.closest?.('.cartao:not(.fechado)');
+    if (cartao !== inclinado) soltar();
+    if (!cartao) return;
+    inclinado = cartao;
+    const b = cartao.getBoundingClientRect(), max = cartao.classList.contains('destaque') ? 3 : 7;
+    cartao.classList.add('tilt');
+    cartao.style.setProperty('--rx', ((.5 - (e.clientY - b.top) / b.height) * max * 2).toFixed(2) + 'deg');
+    cartao.style.setProperty('--ry', (((e.clientX - b.left) / b.width - .5) * max * 2).toFixed(2) + 'deg');
+  });
+}
+
 // Fecha o menu ao clicar fora ou apertar Esc.
 const menu = document.getElementById('menu');
 document.addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });

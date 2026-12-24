@@ -176,7 +176,6 @@ select{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:1
 @media(prefers-reduced-motion:no-preference){
   .cartao{animation:subir .55s cubic-bezier(.2,.7,.2,1) backwards;transition:border-color .25s,box-shadow .25s,transform .3s cubic-bezier(.3,1.4,.5,1)}
   .cartao:nth-child(2){animation-delay:.08s}.cartao:nth-child(3){animation-delay:.16s}.cartao:nth-child(4){animation-delay:.24s}
-  .cartao:not(.fechado):hover{transform:translateY(-4px)}
   .barra span{animation:encher .7s cubic-bezier(.3,1,.4,1)}
   .medalha:after{animation:brilho 4.5s ease-in-out infinite}
   .estouro i{animation:estouro 1.4s ease-out forwards}
@@ -279,6 +278,40 @@ select{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:1
 @keyframes chegar{from{opacity:0;translate:0 -60vh;rotate:-18deg}}
 @keyframes desdobrar{from{opacity:0;clip-path:inset(38% 0 38% 0);scale:.82}to{clip-path:inset(0)}}
 @keyframes deslizar{from{opacity:0;translate:110% 0}}
+
+/* ícones dos cartões */
+.selo-form{display:grid;place-items:center;width:50px;height:50px;flex:none;border-radius:14px;color:var(--rose);background:#ff8fb71a;border:1px solid #ff8fb74d}
+.selo-form svg{width:26px;height:26px}
+.selo-form svg{transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.cartao:not(.fechado):hover .selo-form svg{transform:rotate(-12deg) scale(1.18)}
+/* os mesmos efeitos da página inicial: céu estrelado, poeira que brilha, cartões que inclinam, faixa de luz */
+body:before{content:"";position:fixed;inset:-40px;z-index:-1;pointer-events:none;opacity:.35;background-image:radial-gradient(1.4px 1.4px at 28px 49px,#f3dde8 90%,transparent),radial-gradient(1.4px 1.4px at 66px 29px,#ecc9d9 85%,transparent),radial-gradient(2.4px 2.4px at 18px 58px,#e0a4bf,transparent);background-size:137px 123px,179px 103px,237px 191px}
+.poeira{position:fixed;inset:0;z-index:-1;pointer-events:none;translate:calc(var(--px,0) * 22px) calc(var(--py,0) * 14px);transition:translate .3s ease-out}
+.poeira i{position:absolute;background:#ffcede;-webkit-mask:var(--spark) center/contain no-repeat;mask:var(--spark) center/contain no-repeat;width:12px;height:12px;left:5%;top:30%}
+.poeira i:nth-child(2){left:93%;top:24%;width:16px;height:16px}
+.poeira i:nth-child(3){left:11%;top:66%;width:15px;height:15px}
+.poeira i:nth-child(4){left:88%;top:58%;width:10px;height:10px}
+.poeira i:nth-child(5){left:3%;top:88%;width:9px;height:9px}
+.poeira i:nth-child(6){left:96%;top:84%;width:13px;height:13px}
+.poeira i:nth-child(7){left:17%;top:12%;width:9px;height:9px}
+.poeira i:nth-child(8){left:82%;top:10%;width:11px;height:11px}
+.cartao{background:radial-gradient(70% 60% at 85% 0,rgba(255,143,183,.1),transparent 65%),linear-gradient(170deg,#1f1329,var(--card))}
+.cartao.destaque{background:radial-gradient(60% 80% at 90% 0,rgba(255,143,183,.14),transparent 65%),linear-gradient(110deg,#3a1a35,var(--card) 62%)}
+.cartao.fechado{background:#150e1d99}
+.pill:not(.primary):not(.discreto){position:relative;overflow:hidden}
+.pill:not(.primary):not(.discreto):after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,143,183,.38),transparent);transform:translateX(-160%) skewX(-14deg)}
+h2:after{content:"";display:inline-block;width:14px;height:14px;margin-left:10px;background:var(--rose);-webkit-mask:var(--spark) center/contain no-repeat;mask:var(--spark) center/contain no-repeat}
+@media(prefers-reduced-motion:no-preference){
+  body:before{animation:ceu-anda 36s ease-in-out infinite alternate}
+  .poeira i{animation:shimmer 5s ease-in-out infinite alternate}
+  .poeira i:nth-child(2n){animation-delay:-2s}.poeira i:nth-child(3n){animation-delay:-3.5s}
+  .pill:not(.primary):not(.discreto):after{animation:sheen 5.2s ease-in-out infinite;animation-delay:-2.6s}
+  .cartao.destaque{animation:subir .55s backwards,respirar 3.6s 1s ease-in-out infinite}
+  h2:after{animation:shimmer 3s ease-in-out infinite alternate}
+  .cartao.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:border-color .3s,box-shadow .3s}
+}
+@keyframes ceu-anda{from{translate:0 0}to{translate:-28px -16px}}
+@keyframes respirar{0%,100%{box-shadow:0 0 0 0 #ff8fb722}50%{box-shadow:0 0 0 6px #ff8fb700,0 0 26px -2px #ff8fb755}}
 
 @keyframes shimmer{from{opacity:.15;scale:.6}to{opacity:1;scale:1.15}}
 @keyframes sheen{0%,55%{transform:translateX(-160%) skewX(-14deg)}100%{transform:translateX(380%) skewX(-14deg)}}
